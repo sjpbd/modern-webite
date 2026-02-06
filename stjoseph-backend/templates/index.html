@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. Joseph Province, Bangladesh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f4f3f1 0%, #e8e6e3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            text-align: center;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: #d1b000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 10px 40px rgba(209, 176, 0, 0.3);
+        }
+        h1 {
+            font-size: 2.5rem;
+            color: #000;
+            margin-bottom: 15px;
+            font-family: Georgia, serif;
+        }
+        p {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .api-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #d1b000;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .api-link:hover {
+            background: #b89600;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(209, 176, 0, 0.4);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .feature {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .feature h3 {
+            font-size: 1.1rem;
+            color: #000;
+            margin-bottom: 8px;
+        }
+        .feature p {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 0;
+        }
+        footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">SJ</div>
+        <h1>St. Joseph Province</h1>
+        <p>Welcome to the official website of St. Joseph Province, Bangladesh - the Holy Cross Brothers congregation. Our API is running and ready to serve data.</p>
+        
+        <a href="/api/" class="api-link">Explore API</a>
+        <a href="/admin/" class="api-link" style="margin-left: 10px; background: #333;">Admin Panel</a>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📚</div>
+                <h3>Education</h3>
+                <p>22 schools and colleges serving thousands of students</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🏥</div>
+                <h3>Rehabilitation</h3>
+                <p>Mariam Ashram serving the elderly and disabled</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🙏</div>
+                <h3>Formation</h3>
+                <p>Training the next generation of Holy Cross Brothers</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🤝</div>
+                <h3>Social Work</h3>
+                <p>Serving the poor and marginalized communities</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2024 St. Joseph Province, Bangladesh. All rights reserved.</p>
+            <p>Congregation of Holy Cross | Founded 1853</p>
+        </footer>
+    </div>
+</body>
+</html>

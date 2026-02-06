@@ -1,0 +1,61 @@
+/**
+ * Custom Django Admin CSS Overrides
+ * Fixes layout and alignment issues in the admin panel
+ */
+
+/* Fix the changelist flexbox layout issue */
+#changelist .changelist-form-container {
+    display: block !important;
+    /* Override the flex display that causes horizontal layout */
+}
+
+/* Ensure proper vertical stacking of search bar and table */
+#changelist #toolbar {
+    width: 100% !important;
+    flex: none !important;
+    margin-bottom: 20px;
+}
+
+#changelist #changelist-form {
+    width: 100% !important;
+    flex: none !important;
+}
+
+/* Fix the action bar alignment */
+#changelist .actions {
+    width: 100%;
+    margin: 10px 0;
+}
+
+/* Improve the custom bulk upload button styling */
+.object-tools li a.addlink {
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.object-tools li a.addlink:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+/* Ensure proper spacing for search elements */
+#changelist-search {
+    padding: 10px 0;
+}
+
+/* Fix filter sidebar positioning */
+#changelist-filter {
+    margin-top: 0;
+}
+
+/* Ensure responsive behavior on smaller screens */
+@media (max-width: 1024px) {
+    #changelist .changelist-form-container {
+        display: block !important;
+    }
+    
+    #changelist #toolbar,
+    #changelist #changelist-form {
+        width: 100% !important;
+    }
+}

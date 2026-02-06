@@ -1,0 +1,98 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Fix the changelist flexbox layout issue that causes massive whitespace gaps */
+    #changelist .changelist-form-container {
+        display: block !important;
+        /* Override the flex display that causes horizontal layout */
+    }
+
+    /* Ensure proper vertical stacking of search bar and table */
+    #changelist #toolbar {
+        width: 100% !important;
+        flex: none !important;
+        margin-bottom: 15px;
+    }
+
+    #changelist #changelist-form {
+        width: 100% !important;
+        flex: none !important;
+    }
+
+    /* Fix the action bar alignment */
+    #changelist .actions {
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    /* CRITICAL: Restore the filter sidebar to the right side */
+    /* Django admin uses .filtered class for pages with filters */
+    #changelist.filtered {
+        display: grid !important;
+        grid-template-columns: 1fr 240px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    /* The changelist-form-container takes the left column */
+    #changelist.filtered .changelist-form-container {
+        grid-column: 1;
+        display: block !important;
+    }
+
+    /* The filter sidebar takes the right column */
+    #changelist.filtered #changelist-filter {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+
+    /* Improve the object-tools (add buttons) styling */
+    .object-tools li a.addlink {
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .object-tools li a.addlink:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    /* Ensure proper spacing for search elements */
+    #changelist-search {
+        padding: 10px 0;
+    }
+
+    /* Ensure responsive behavior on smaller screens */
+    @media (max-width: 1024px) {
+
+        /* Stack everything vertically on mobile */
+        #changelist.filtered {
+            grid-template-columns: 1fr !important;
+        }
+
+        #changelist.filtered .changelist-form-container,
+        #changelist.filtered #changelist-filter {
+            grid-column: 1 !important;
+        }
+
+        #changelist #toolbar,
+        #changelist #changelist-form {
+            width: 100% !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></h1>
+{% endblock %}

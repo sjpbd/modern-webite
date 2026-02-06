@@ -1,0 +1,17 @@
+[Unit]
+Description=gunicorn daemon
+Requires=stjoseph.socket
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/stjoseph/stjoseph-backend
+ExecStart=/var/www/stjoseph/stjoseph-backend/venv/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --bind unix:/run/stjoseph.sock \
+          stjoseph.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

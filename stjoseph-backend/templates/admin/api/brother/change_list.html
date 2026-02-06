@@ -1,0 +1,21 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_list %}
+
+{% block object-tools-items %}
+{{ block.super }}
+<li>
+    <a href="{% url 'admin:brother-bulk-upload' %}" class="addlink">
+        📤 Bulk Upload
+    </a>
+</li>
+{% endblock %}
+
+{% block search %}
+{{ block.super }}
+{% if cl.model_admin.show_bulk_upload_button|default:False %}
+<div style="margin-top: 10px; padding: 10px; background: #fefce8; border-radius: 8px; border: 1px solid #d4af37;">
+    <strong>💡 Tip:</strong> Use <a href="{% url 'admin:brother-bulk-upload' %}"
+        style="color: #1e3a8a; font-weight: 600;">Bulk Upload</a> to add multiple brothers at once via Excel file.
+</div>
+{% endif %}
+{% endblock %}

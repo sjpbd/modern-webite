@@ -1,0 +1,296 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+<style>
+    .bulk-upload-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .bulk-upload-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .bulk-upload-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+    }
+    
+    .bulk-upload-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+    }
+    
+    .upload-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+    
+    .upload-card h2 {
+        color: #1e3a8a;
+        font-size: 20px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #d4af37;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+    
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px dashed #d1d5db;
+        border-radius: 8px;
+        background: #f9fafb;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input[type="file"]:hover {
+        border-color: #d4af37;
+        background: #fefce8;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #d4af37 0%, #b8941f 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+    }
+    
+    .btn-secondary {
+        background: #1e3a8a;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        background: #1e40af;
+    }
+    
+    .instructions {
+        background: #eff6ff;
+        border-left: 4px solid #1e3a8a;
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 20px;
+    }
+    
+    .instructions h3 {
+        color: #1e3a8a;
+        margin-top: 0;
+    }
+    
+    .instructions ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    
+    .instructions li {
+        margin-bottom: 8px;
+        color: #374151;
+    }
+    
+    .template-download {
+        background: #fefce8;
+        border: 2px solid #d4af37;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .template-download p {
+        margin: 0 0 15px 0;
+        color: #374151;
+    }
+    
+    .column-reference {
+        background: #f3f4f6;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    .column-reference h4 {
+        color: #1e3a8a;
+        margin-top: 0;
+    }
+    
+    .column-reference table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .column-reference th,
+    .column-reference td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .column-reference th {
+        background: #1e3a8a;
+        color: white;
+    }
+    
+    .column-reference tr:hover {
+        background: #f9fafb;
+    }
+    
+    .required {
+        color: #dc2626;
+        font-weight: 600;
+    }
+    
+    .optional {
+        color: #6b7280;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bulk-upload-container">
+    <div class="bulk-upload-header">
+        <h1>📤 Bulk Upload Brothers</h1>
+        <p>Upload multiple brothers at once using an Excel file</p>
+    </div>
+    
+    <div class="upload-card">
+        <h2>Upload File</h2>
+        
+        <div class="instructions">
+            <h3>Instructions</h3>
+            <ul>
+                <li>Download the template file below</li>
+                <li>Fill in the brother information</li>
+                <li>Save the file as .xlsx format</li>
+                <li>Upload the completed file</li>
+                <li>If a brother with the same name exists, their information will be updated</li>
+            </ul>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.excel_file.id_for_label }}">Select Excel File (.xlsx)</label>
+                {{ form.excel_file }}
+                {% if form.excel_file.errors %}
+                    <p style="color: #dc2626; margin-top: 5px;">{{ form.excel_file.errors }}</p>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn-primary">
+                📤 Upload and Process
+            </button>
+            
+            <a href="{% url 'admin:api_brother_changelist' %}" class="btn-secondary" style="margin-left: 10px;">
+                ← Back to List
+            </a>
+        </form>
+    </div>
+    
+    <div class="template-download">
+        <p><strong>Need the template?</strong> Download it below with sample data</p>
+        <a href="{% url 'admin:brother-bulk-upload-template' %}" class="btn-secondary">
+            📥 Download Template
+        </a>
+    </div>
+    
+    <div class="column-reference">
+        <h4>Column Reference</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Field Name</th>
+                    <th>Required</th>
+                    <th>Format</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A</td>
+                    <td>Name</td>
+                    <td><span class="required">Yes</span></td>
+                    <td>e.g., "Br. John Doe, CSC"</td>
+                </tr>
+                <tr>
+                    <td>B</td>
+                    <td>Date of Birth</td>
+                    <td><span class="optional">No</span></td>
+                    <td>YYYY-MM-DD</td>
+                </tr>
+                <tr>
+                    <td>C</td>
+                    <td>Date of Profession</td>
+                    <td><span class="optional">No</span></td>
+                    <td>YYYY-MM-DD</td>
+                </tr>
+                <tr>
+                    <td>D</td>
+                    <td>Current Ministry</td>
+                    <td><span class="optional">No</span></td>
+                    <td>e.g., "St. Joseph School"</td>
+                </tr>
+                <tr>
+                    <td>E</td>
+                    <td>Location</td>
+                    <td><span class="optional">No</span></td>
+                    <td>e.g., "Dhaka"</td>
+                </tr>
+                <tr>
+                    <td>F</td>
+                    <td>Bio</td>
+                    <td><span class="optional">No</span></td>
+                    <td>Free text</td>
+                </tr>
+                <tr>
+                    <td>G</td>
+                    <td>Is Active</td>
+                    <td><span class="optional">No</span></td>
+                    <td>True/False (default: True)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
