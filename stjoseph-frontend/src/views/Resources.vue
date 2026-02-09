@@ -8,7 +8,26 @@
     />
 
     <!-- Featured Digital Magazine Section -->
-    <section v-if="latestMagazine" class="py-16 md:py-24 bg-gradient-to-b from-white to-cream relative overflow-hidden">
+    <!-- Featured Digital Magazine Section -->
+    <section v-if="loading" class="py-16 md:py-24 bg-gradient-to-b from-white to-cream relative overflow-hidden">
+      <div class="container-custom relative z-10">
+        <div class="flex flex-col lg:flex-row gap-12 items-center">
+          <div class="w-full lg:w-1/3">
+            <div class="skeleton aspect-[3/4] rounded-lg shadow-2xl"></div>
+          </div>
+          <div class="flex-1 space-y-6">
+            <div class="skeleton h-6 w-32 rounded-full"></div>
+            <div class="skeleton h-12 w-3/4 rounded-lg"></div>
+            <div class="skeleton h-24 w-full rounded-xl"></div>
+            <div class="flex gap-4 pt-4">
+              <div class="skeleton h-14 w-48 rounded-full"></div>
+              <div class="skeleton h-14 w-48 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section v-else-if="latestMagazine" class="py-16 md:py-24 bg-gradient-to-b from-white to-cream relative overflow-hidden">
       <!-- Decorative Background -->
       <div class="absolute top-0 right-0 w-1/3 h-full bg-gold/5 rounded-l-full blur-3xl -z-0"></div>
       
@@ -78,23 +97,41 @@
       </div>
     </section>
 
+    <!-- Mobile Filter Toggle (FAB) -->
+    <button
+      @click="isFilterOpen = !isFilterOpen"
+      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-gold to-gold-dark text-white rounded-full shadow-2xl z-50 flex items-center justify-center md:hidden transition-transform active:scale-95"
+    >
+      <svg v-if="!isFilterOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+      </svg>
+      <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
     <!-- Category Filter (Sticky) -->
-    <section class="py-6 bg-white/80 backdrop-blur-md border-y border-gold/10 sticky top-[72px] z-40 shadow-sm">
+    <section 
+      :class="[
+        'py-4 md:py-6 bg-white/80 backdrop-blur-md border-y border-gold/10 sticky top-[64px] md:top-[72px] z-40 shadow-sm transition-all duration-300',
+        isFilterOpen ? 'block' : 'hidden md:block'
+      ]"
+    >
       <div class="container-custom">
-        <div class="flex flex-wrap gap-3 justify-center">
+        <div class="flex md:flex-wrap gap-3 md:justify-center overflow-x-auto no-scrollbar pb-2 md:pb-0">
           <button
-            @click="selectedCategory = ''"
-            class="px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300"
-            :class="selectedCategory === '' ? 'bg-gold text-white shadow-gold shadow-md scale-105' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
+            @click="selectedCategory = ''; isFilterOpen = false"
+            class="px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 flex-shrink-0"
+            :class="selectedCategory === '' ? 'bg-gold text-white shadow-gold shadow-md md:scale-105' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
           >
             All Archive
           </button>
           <button
             v-for="category in categories"
             :key="category.key"
-            @click="selectedCategory = category.key"
-            class="px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300"
-            :class="selectedCategory === category.key ? 'bg-gold text-white shadow-gold shadow-md scale-105' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
+            @click="selectedCategory = category.key; isFilterOpen = false"
+            class="px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 flex-shrink-0"
+            :class="selectedCategory === category.key ? 'bg-gold text-white shadow-gold shadow-md md:scale-105' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
           >
             {{ category.label }}
           </button>
@@ -114,7 +151,10 @@
            </h2>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div v-if="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <SkeletonCard v-for="i in 6" :key="i" />
+        </div>
+        <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
           <div
             v-for="(resource, index) in filteredResources"
             :key="resource.id"
@@ -123,7 +163,7 @@
           >
             <!-- Card Thumbnail -->
             <div 
-              @click="openFlipbook(resource)"
+              @click="isFlipbookCategory(resource.category) ? openFlipbook(resource) : handleDownload(resource)"
               class="relative h-60 overflow-hidden bg-navy/5 cursor-pointer"
             >
               <img
@@ -148,6 +188,7 @@
               <!-- Hover Overlay -->
               <div class="absolute inset-0 bg-navy/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
                 <button 
+                  v-if="isFlipbookCategory(resource.category)"
                   @click="openFlipbook(resource)" 
                   class="w-12 h-12 bg-gold text-white rounded-full flex items-center justify-center shadow-lg transform scale-0 group-hover:scale-100 transition-transform duration-300"
                   title="Read Online"
@@ -159,9 +200,12 @@
                 <button 
                   @click="handleDownload(resource)"
                   class="w-12 h-12 bg-white text-navy rounded-full flex items-center justify-center shadow-lg transform scale-0 group-hover:scale-100 transition-transform duration-300 delay-75"
-                  title="Download PDF"
+                  :title="isFlipbookCategory(resource.category) ? 'Download PDF' : 'View / Download'"
                 >
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg v-if="!isFlipbookCategory(resource.category)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 21h7a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v11m1 5l4-4m0 0l4 4m-4-4v12" />
+                  </svg>
+                  <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
                 </button>
@@ -217,6 +261,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useApi } from '@/composables/useApi'
 import PageHeader from '@/components/PageHeader.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 import { useSEO, useBreadcrumbSchema } from '@/composables/useSEO'
 import type { Resource } from '@/types'
 
@@ -224,7 +269,7 @@ import type { Resource } from '@/types'
 declare const DFLIP: any;
 declare const $: any;
 
-const { getResources, getResourceCategories, trackDownload } = useApi()
+const { getResources, getResourceCategories, trackDownload, loading } = useApi()
 
 // SEO Optimization
 useSEO({
@@ -242,6 +287,7 @@ useBreadcrumbSchema([
 const resources = ref<Resource[]>([])
 const categories = ref<{key: string, label: string}[]>([])
 const selectedCategory = ref('')
+const isFilterOpen = ref(false)
 
 // Compute latest magazine for featured section
 const latestMagazine = computed(() => {
@@ -259,11 +305,16 @@ const getCategoryLabel = (key: string) => {
   return cat ? cat.label : 'Resources'
 }
 
+const isFlipbookCategory = (category: string) => {
+  return ['magazines', 'newsnotes', 'publications'].includes(category)
+}
+
 const openFlipbook = (resource: Resource) => {
   if (!resource.file_url) return
   
   // Use a more robust hidden button approach for compatibility with newer DFlip versions
-  if (typeof window.DFLIP !== 'undefined' || (typeof $ !== 'undefined' && $.fn.dfFlipbook)) {
+  const win = window as any;
+  if (typeof win.DFLIP !== 'undefined' || (typeof $ !== 'undefined' && $.fn.dfFlipbook)) {
     try {
       // Create a temporary hidden button
       const btn = document.createElement('button');
@@ -277,8 +328,8 @@ const openFlipbook = (resource: Resource) => {
       document.body.appendChild(btn);
 
       // Re-parse books so DearFlip picks up the new button
-      if (window.DFLIP && window.DFLIP.parseBooks) {
-        window.DFLIP.parseBooks();
+      if (win.DFLIP && win.DFLIP.parseBooks) {
+        win.DFLIP.parseBooks();
       }
 
       // Trigger the click to open the lightbox

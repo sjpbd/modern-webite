@@ -31,6 +31,9 @@ class TeamMember(models.Model):
 
     class Meta:
         ordering = ['order', 'name']
+        indexes = [
+            models.Index(fields=['is_active', 'order']),
+        ]
 
     def __str__(self):
         return f"{self.name} - {self.get_role_display()}"
@@ -45,12 +48,18 @@ class Brother(models.Model):
     current_ministry = models.CharField(max_length=300, blank=True, null=True)
     location = models.CharField(max_length=200, blank=True, null=True)
     bio = models.TextField(blank=True, null=True)
+    phone = models.CharField(max_length=50, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['name']
+        ordering = ['order', 'name']
+        indexes = [
+            models.Index(fields=['is_active', 'name']),
+        ]
 
     def __str__(self):
         return f"Br. {self.name}"
@@ -70,11 +79,12 @@ class Obituary(models.Model):
     years_of_service = models.PositiveIntegerField(blank=True, null=True)
     biography = models.TextField()
     quote = models.TextField(blank=True, null=True)
+    order = models.PositiveIntegerField(default=0, help_text="Display order (lower numbers appear first)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['-date_of_death']
+        ordering = ['order', '-date_of_death']
         verbose_name_plural = 'Obituaries'
 
     def __str__(self):
@@ -124,6 +134,11 @@ class Ministry(models.Model):
     class Meta:
         ordering = ['order', 'name']
         verbose_name_plural = 'Ministries'
+        indexes = [
+            models.Index(fields=['is_active', 'category']),
+            models.Index(fields=['slug']),
+            models.Index(fields=['district']),
+        ]
 
     def __str__(self):
         return self.name
@@ -151,6 +166,11 @@ class News(models.Model):
     class Meta:
         ordering = ['-published_date', '-created_at']
         verbose_name_plural = 'News'
+        indexes = [
+            models.Index(fields=['is_published', '-published_date']),
+            models.Index(fields=['is_featured', '-published_date']),
+            models.Index(fields=['slug']),
+        ]
 
     def __str__(self):
         return self.title
@@ -186,6 +206,10 @@ class Resource(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['is_published', 'category']),
+            models.Index(fields=['-created_at']),
+        ]
 
     def __str__(self):
         return self.title
@@ -353,6 +377,10 @@ class HolyPerson(models.Model):
         ordering = ['order', 'title', 'name']
         verbose_name = 'Holy Person'
         verbose_name_plural = 'Holy Persons'
+        indexes = [
+            models.Index(fields=['is_active', 'title']),
+            models.Index(fields=['slug']),
+        ]
 
     def __str__(self):
         return f"{self.get_title_display()} {self.name}"

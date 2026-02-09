@@ -9,12 +9,15 @@ from rest_framework.pagination import PageNumberPagination
 from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Count, Q
+from django.views.decorators.cache import cache_page
+from django.utils.decorators import method_decorator
+from django.core.cache import cache
 
 from .models import (
     TeamMember, Brother, Obituary, Ministry, News,
     Resource, ContactMessage, FAQ, Quote, HeroSlide,
     SiteSetting, HistoryEvent, SiteConfiguration, MinistryCategory,
-    HolyPerson
+    HolyPerson, AboutPageConfig
 )
 from .serializers import (
     TeamMemberSerializer, BrotherSerializer, ObituarySerializer,
@@ -22,7 +25,7 @@ from .serializers import (
     ResourceSerializer, ContactMessageSerializer, FAQSerializer,
     QuoteSerializer, HeroSlideSerializer, SiteSettingSerializer,
     HistoryEventSerializer, SiteConfigurationSerializer,
-    HolyPersonSerializer
+    HolyPersonSerializer, AboutPageConfigSerializer
 )
 
 
@@ -68,7 +71,7 @@ class BrotherViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=['get'])
     def by_letter(self, request):
         """Get brothers grouped by first letter"""
-        brothers = Brother.objects.filter(is_active=True).order_by('name')
+        brothers = Brother.objects.filter(is_active=True).order_by('order', 'name')
         letters = {}
         for brother in brothers:
             letter = brother.first_letter
@@ -92,14 +95,15 @@ class ObituaryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class MinistryViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Ministry.objects.filter(is_active=True)
+    queryset = Ministry.objects.filter(is_active=True).select_related('category')
     serializer_class = MinistrySerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['name', 'description', 'location']
     lookup_field = 'slug'
     
     def get_queryset(self):
-        queryset = Ministry.objects.filter(is_active=True)
+        # Use select_related to reduce database queries
+        queryset = Ministry.objects.filter(is_active=True).select_related('category')
         category = self.request.query_params.get('category', None)
         district = self.request.query_params.get('district', None)
         if category:
@@ -111,10 +115,10 @@ class MinistryViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=['get'])
     def by_category(self, request):
         """Get ministries grouped by category"""
-        categories = MinistryCategory.objects.filter(is_active=True).order_by('order')
+        categories = MinistryCategory.objects.filter(is_active=True).order_by('order').prefetch_related('ministry_set')
         result = {}
         for category in categories:
-            ministries = Ministry.objects.filter(category=category, is_active=True)
+            ministries = category.ministry_set.filter(is_active=True)
             if ministries.exists():
                 result[category.name] = MinistrySerializer(ministries, many=True).data
         return Response(result)
@@ -260,13 +264,15 @@ def dashboard_stats(request):
     stats = {
         'brothers_count': Brother.objects.filter(is_active=True).count(),
         'ministries_count': Ministry.objects.filter(is_active=True).count(),
-        'schools_count': Ministry.objects.filter(category='education', is_active=True).count(),
+        'schools_count': Ministry.objects.filter(category__slug='education', is_active=True).count(),
         'years_of_service': 25,  # Since 1998
     }
     return Response(stats)
 
 
+
 @api_view(['GET'])
+@cache_page(60 * 60)  # Cache for 1 hour
 def site_info(request):
     """Get general site information"""
     config = SiteConfiguration.objects.first()
@@ -285,3 +291,24 @@ def site_info(request):
         'youtube_url': 'https://youtube.com/stjosephprovince',
     }
     return Response(info)
+
+
+@api_view(['GET'])
+def about_page_config(request):
+    """Get About Us page configuration"""
+    config = AboutPageConfig.objects.first()
+    if config:
+        serializer = AboutPageConfigSerializer(config, context={'request': request})
+        return Response(serializer.data)
+    
+    # Fallback default values
+    return Response({
+        'mission_title': 'Our Mission',
+        'mission_text': 'To be a community of faith, service, and education...',
+        'vision_title': 'Our Vision',
+        'vision_text': 'To be a beacon of hope and transformation...',
+        'values_title': 'Our Values',
+        'values_text': 'Faith, Excellence, Service, Community, and Justice...',
+        'image1_url': None,
+        'image2_url': None
+    })

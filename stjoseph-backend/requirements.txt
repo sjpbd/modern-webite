@@ -9,3 +9,7 @@ psycopg2-binary>=2.9.9
 django-environ>=0.11.2
 dj-database-url>=2.1.0
 python-dotenv>=1.0.1
+# Optional: For production caching with Redis
+django-redis>=5.4.0
+redis>=5.0.0
+

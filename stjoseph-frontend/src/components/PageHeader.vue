@@ -1,5 +1,5 @@
 <template>
-  <section class="relative h-[400px] md:h-[500px] flex items-center overflow-hidden">
+  <section class="relative h-[250px] sm:h-[350px] md:h-[450px] flex items-center overflow-hidden">
     <!-- Background Image -->
     <div class="absolute inset-0">
       <img

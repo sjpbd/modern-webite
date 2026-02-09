@@ -25,7 +25,7 @@
             :alt="slide.title"
             class="w-full h-full object-cover"
           />
-          <div class="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/70 to-navy/50"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/50 to-navy/30"></div>
         </div>
       </TransitionGroup>
     </div>

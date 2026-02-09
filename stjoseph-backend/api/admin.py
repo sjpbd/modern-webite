@@ -33,7 +33,8 @@ class TeamMemberAdmin(admin.ModelAdmin):
 
 @admin.register(Brother)
 class BrotherAdmin(admin.ModelAdmin):
-    list_display = ('name', 'current_ministry', 'location', 'is_active', 'image_preview')
+    list_display = ('name', 'current_ministry', 'location', 'order', 'is_active', 'image_preview')
+    list_editable = ('order', 'is_active')
     search_fields = ('name', 'current_ministry', 'location')
     list_filter = ('is_active',)
     change_list_template = "admin/api/brother/change_list.html"
@@ -92,7 +93,8 @@ class BrotherAdmin(admin.ModelAdmin):
 
 @admin.register(Obituary)
 class ObituaryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'date_of_death', 'years_of_service', 'image_preview')
+    list_display = ('name', 'date_of_death', 'years_of_service', 'order', 'image_preview')
+    list_editable = ('order',)
     search_fields = ('name',)
     list_filter = ('date_of_death',)
 

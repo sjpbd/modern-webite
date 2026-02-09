@@ -1,4 +1,5 @@
 import { useHead } from '@unhead/vue'
+import { computed, isRef } from 'vue'
 
 interface SEOConfig {
     title?: string
@@ -11,75 +12,79 @@ interface SEOConfig {
     author?: string
     tags?: string[]
     section?: string
+    favicon?: string
 }
 
-export function useSEO(config: SEOConfig = {}) {
+
+export function useSEO(config: SEOConfig | any = {}) {
     const baseUrl = import.meta.env.VITE_APP_URL || 'https://stjosephprovince.org'
     const siteName = 'St. Joseph Province, Bangladesh'
     const defaultDescription = 'St. Joseph Province of the Congregation of Holy Cross in Bangladesh. Serving through education, rehabilitation, and formation since 1853. 130+ Brothers, 22 Schools & Colleges, dedicated to faith and service.'
     const defaultImage = `${baseUrl}/images/og-image.jpg`
 
-    const {
-        title = siteName,
-        description = defaultDescription,
-        image = defaultImage,
-        url = baseUrl,
-        type = 'website',
-        publishedTime,
-        modifiedTime,
-        author,
-        tags,
-        section
-    } = config
-
-    const fullTitle = title === siteName ? siteName : `${title} | ${siteName}`
+    const getMimeType = (url?: string) => {
+        if (!url) return 'image/x-icon'
+        if (url.endsWith('.png')) return 'image/png'
+        if (url.endsWith('.jpg') || url.endsWith('.jpeg')) return 'image/jpeg'
+        if (url.endsWith('.svg')) return 'image/svg+xml'
+        return 'image/x-icon'
+    }
 
     useHead({
-        title: fullTitle,
+        title: computed(() => {
+            const c = isRef(config) ? config.value : config
+            if (!c) return siteName
+            const t = c.title || siteName
+            return t === siteName ? siteName : `${t} | ${siteName}`
+        }),
         meta: [
-            // Primary Meta Tags
-            { name: 'title', content: fullTitle },
-            { name: 'description', content: description },
-            { name: 'keywords', content: 'Holy Cross Brothers, St. Joseph Province, Bangladesh, Catholic Education, Religious Congregation, Blessed Basil Moreau, Christian Formation, Social Service, Rehabilitation, Dhaka' },
-            { name: 'author', content: author || 'St. Joseph Province, Bangladesh' },
-            { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
-            { name: 'language', content: 'English' },
-            { name: 'revisit-after', content: '7 days' },
+            {
+                name: 'description',
+                content: computed(() => (isRef(config) ? config.value : config)?.description || defaultDescription)
+            },
+            {
+                property: 'og:title',
+                content: computed(() => {
+                    const c = isRef(config) ? config.value : config
+                    if (!c) return siteName
+                    const t = c.title || siteName
+                    return t === siteName ? siteName : `${t} | ${siteName}`
+                })
+            },
+            {
+                property: 'og:description',
+                content: computed(() => (isRef(config) ? config.value : config)?.description || defaultDescription)
+            },
+            {
+                property: 'og:image',
+                content: computed(() => (isRef(config) ? config.value : config)?.image || defaultImage)
+            },
+            { property: 'og:type', content: computed(() => (isRef(config) ? config.value : config)?.type || 'website') },
+            { property: 'og:url', content: computed(() => (isRef(config) ? config.value : config)?.url || baseUrl) },
             { name: 'theme-color', content: '#d1b000' },
-
-            // Open Graph / Facebook
-            { property: 'og:type', content: type },
-            { property: 'og:url', content: url },
-            { property: 'og:title', content: fullTitle },
-            { property: 'og:description', content: description },
-            { property: 'og:image', content: image },
-            { property: 'og:image:width', content: '1200' },
-            { property: 'og:image:height', content: '630' },
-            { property: 'og:site_name', content: siteName },
-            { property: 'og:locale', content: 'en_US' },
-
-            // Twitter Card
-            { name: 'twitter:card', content: 'summary_large_image' },
-            { name: 'twitter:url', content: url },
-            { name: 'twitter:title', content: fullTitle },
-            { name: 'twitter:description', content: description },
-            { name: 'twitter:image', content: image },
-
-            // Article specific meta tags
-            ...(type === 'article' && publishedTime ? [{ property: 'article:published_time', content: publishedTime }] : []),
-            ...(type === 'article' && modifiedTime ? [{ property: 'article:modified_time', content: modifiedTime }] : []),
-            ...(type === 'article' && author ? [{ property: 'article:author', content: author }] : []),
-            ...(type === 'article' && section ? [{ property: 'article:section', content: section }] : []),
-            ...(type === 'article' && tags ? tags.map(tag => ({ property: 'article:tag', content: tag })) : []),
         ],
-        link: [
-            { rel: 'canonical', href: url },
-            { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-            { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-            { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-            { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
-            { rel: 'manifest', href: '/site.webmanifest' },
-        ],
+        link: computed(() => {
+            const c = isRef(config) ? config.value : config
+            const links: any[] = [
+                { rel: 'canonical', href: c?.url || baseUrl },
+                { rel: 'manifest', href: '/site.webmanifest' }
+            ]
+
+            if (c?.favicon) {
+                links.push({
+                    rel: 'icon',
+                    type: getMimeType(c.favicon),
+                    href: c.favicon
+                })
+                links.push({
+                    rel: 'apple-touch-icon',
+                    sizes: '180x180',
+                    href: c.favicon
+                })
+            }
+
+            return links
+        }),
     })
 }
 

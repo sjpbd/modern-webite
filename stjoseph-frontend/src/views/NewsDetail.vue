@@ -49,8 +49,20 @@
     <!-- Article Content -->
     <section class="py-16 md:py-24 bg-cream">
       <div class="container-custom">
-        <div v-if="loading" class="flex justify-center py-20">
-          <div class="w-10 h-10 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
+        <div v-if="loading" class="max-w-4xl mx-auto space-y-8 animate-pulse">
+          <div class="skeleton h-12 w-3/4 mb-4"></div>
+          <div class="flex gap-4 mb-8">
+            <div class="skeleton h-6 w-32 rounded-full"></div>
+            <div class="skeleton h-6 w-32 rounded-full"></div>
+          </div>
+          <div class="skeleton aspect-video w-full rounded-2xl mb-10"></div>
+          <div class="bg-white rounded-2xl p-8 md:p-12 space-y-4">
+            <div class="skeleton h-6 w-full"></div>
+            <div class="skeleton h-6 w-full"></div>
+            <div class="skeleton h-6 w-5/6"></div>
+            <div class="skeleton h-6 w-full"></div>
+            <div class="skeleton h-6 w-4/6"></div>
+          </div>
         </div>
         <div v-else-if="error && !loading" class="text-center py-20">
           <h3 class="text-xl font-display font-semibold text-red-600 mb-2">Error loading news</h3>

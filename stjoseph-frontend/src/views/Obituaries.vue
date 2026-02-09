@@ -33,63 +33,78 @@
         </div>
 
         <!-- Obituaries Grid -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div
+        <div v-if="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <SkeletonCard v-for="i in 6" :key="i" />
+        </div>
+        <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <TiltCard
             v-for="obituary in obituaries"
             :key="obituary.id"
-            class="card-royal group"
+            :intensity="10"
+            :scale="1.03"
           >
-            <div class="relative h-72 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
-              <img
-                v-if="obituary.image"
-                :src="obituary.image"
-                :alt="obituary.name"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div v-else class="w-full h-full flex items-center justify-center">
-                <div class="text-center">
-                  <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center">
-                    <svg class="w-12 h-12 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
+            <RouterLink
+              :to="`/obituaries/${obituary.id}`"
+              class="card-royal group block h-full"
+            >
+              <div class="relative h-72 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
+                <img
+                  v-if="obituary.image"
+                  :src="obituary.image"
+                  :alt="obituary.name"
+                  class="w-full h-full object-cover transition-transform duration-500"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center">
+                  <div class="text-center">
+                    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center">
+                      <svg class="w-12 h-12 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                    <p class="text-gold font-display font-semibold">Rest in Peace</p>
                   </div>
-                  <p class="text-gold font-display font-semibold">Rest in Peace</p>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent"></div>
+                
+                <!-- Gold Corner Accents -->
+                <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
+                <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
+                
+                <div class="absolute bottom-4 left-4 right-4 text-left">
+                  <h3 class="font-display font-bold text-xl text-white mb-1">
+                    {{ obituary.name.startsWith('Br.') ? obituary.name : 'Br. ' + obituary.name }}
+                  </h3>
+                  <p class="text-white/80 text-sm">
+                    {{ formatDate(obituary.date_of_birth) }} - {{ formatDate(obituary.date_of_death) }}
+                  </p>
                 </div>
               </div>
-              <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent"></div>
-              
-              <!-- Gold Corner Accents -->
-              <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
-              <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
-              
-              <div class="absolute bottom-4 left-4 right-4">
-                <h3 class="font-display font-bold text-xl text-white mb-1">
-                  Br. {{ obituary.name }}
-                </h3>
-                <p class="text-white/80 text-sm">
-                  {{ formatDate(obituary.date_of_birth) }} - {{ formatDate(obituary.date_of_death) }}
+              <div class="p-6 text-left">
+                <div class="flex items-center gap-4 mb-4">
+                  <div v-if="obituary.years_of_service" class="flex items-center text-sm text-body/70 bg-gold/10 px-3 py-1 rounded-full">
+                    <svg class="w-4 h-4 mr-1 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ obituary.years_of_service }} Years of Service
+                  </div>
+                </div>
+                <p class="text-body/70 text-sm line-clamp-4 mb-4">
+                  {{ obituary.biography }}
                 </p>
-              </div>
-            </div>
-            <div class="p-6">
-              <div class="flex items-center gap-4 mb-4">
-                <div v-if="obituary.years_of_service" class="flex items-center text-sm text-body/70 bg-gold/10 px-3 py-1 rounded-full">
-                  <svg class="w-4 h-4 mr-1 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div v-if="obituary.quote" class="border-l-4 border-gold pl-4 py-2 bg-gold/5 rounded-r-lg">
+                  <p class="text-body/80 text-sm italic">
+                    "{{ obituary.quote }}"
+                  </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-50 flex items-center text-xs font-bold text-gold uppercase tracking-widest group-hover:text-gold-dark transition-colors">
+                  Read Full Biography
+                  <svg class="w-3 h-3 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                   </svg>
-                  {{ obituary.years_of_service }} Years of Service
                 </div>
               </div>
-              <p class="text-body/70 text-sm line-clamp-4 mb-4">
-                {{ obituary.biography }}
-              </p>
-              <div v-if="obituary.quote" class="border-l-4 border-gold pl-4 py-2 bg-gold/5 rounded-r-lg">
-                <p class="text-body/80 text-sm italic">
-                  "{{ obituary.quote }}"
-                </p>
-              </div>
-            </div>
-          </div>
+            </RouterLink>
+          </TiltCard>
         </div>
 
         <!-- Empty State -->
@@ -150,9 +165,11 @@
 import { ref, onMounted } from 'vue'
 import { useApi } from '@/composables/useApi'
 import PageHeader from '@/components/PageHeader.vue'
+import TiltCard from '@/components/TiltCard.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 import type { Obituary } from '@/types'
 
-const { getObituaries } = useApi()
+const { getObituaries, loading } = useApi()
 
 const obituaries = ref<Obituary[]>([])
 

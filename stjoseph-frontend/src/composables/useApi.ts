@@ -1,9 +1,11 @@
 import { ref } from 'vue'
 import axios from 'axios'
+import { useToastStore } from '@/stores/toast'
 import type {
   TeamMember, Brother, Obituary, Ministry, News,
   Resource, ContactMessage, FAQ, Quote, HeroSlide,
-  HistoryEvent, SiteStats, SiteInfo
+  HistoryEvent, SiteStats, SiteInfo, AboutPageData,
+  HolyPerson
 } from '@/types'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
@@ -18,245 +20,184 @@ const api = axios.create({
 export function useApi() {
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const toast = useToastStore()
 
-  const handleError = (err: unknown) => {
-    if (axios.isAxiosError(err)) {
-      error.value = err.response?.data?.detail || err.message
-    } else {
-      error.value = 'An unexpected error occurred'
+  /**
+   * Universal request handler to reduce boilerplate
+   */
+  const request = async <T>(
+    method: 'get' | 'post' | 'put' | 'delete',
+    url: string,
+    data?: any,
+    params?: any,
+    silent: boolean = false
+  ): Promise<T | any> => {
+    if (!silent) {
+      loading.value = true
+      error.value = null
     }
-    loading.value = false
+
+    try {
+      const response = await api({ method, url, data, params })
+      return response.data
+    } catch (err: any) {
+      const errorMessage = axios.isAxiosError(err)
+        ? err.response?.data?.detail || err.response?.data?.error || err.message
+        : 'An unexpected error occurred'
+
+      if (!silent) {
+        error.value = errorMessage
+        toast.error(errorMessage)
+        console.error(`API Error [${url}]:`, errorMessage)
+      }
+      throw err
+    } finally {
+      if (!silent) {
+        loading.value = false
+      }
+    }
   }
+
+  // --- API Methods ---
 
   // Team Members
   const getTeamMembers = async (): Promise<TeamMember[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const response = await api.get('/team/')
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
-    }
+    const data = await request<any>('get', '/team/')
+    return data.results || data
   }
 
   // Brothers
   const getBrothers = async (search?: string): Promise<Brother[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const params = search ? { search } : {}
-      const response = await api.get('/brothers/', { params })
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
-    }
+    const data = await request<any>('get', '/brothers/', null, search ? { search } : {})
+    return data.results || data
   }
 
   const getBrothersByLetter = async (): Promise<Record<string, Brother[]>> => {
-    loading.value = true
-    error.value = null
-    try {
-      const response = await api.get('/brothers/by_letter/')
-      return response.data
-    } catch (err) {
-      handleError(err)
-      return {}
-    } finally {
-      loading.value = false
-    }
+    return request('get', '/brothers/by_letter/')
   }
 
   const getBrotherLetters = async (): Promise<string[]> => {
     try {
-      const response = await api.get('/brothers/letters/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/brothers/letters/', null, null, true)
+    } catch {
       return []
     }
   }
 
   // Obituaries
   const getObituaries = async (): Promise<Obituary[]> => {
-    loading.value = true
-    error.value = null
+    const data = await request<any>('get', '/obituaries/')
+    return data.results || data
+  }
+
+  const getObituary = async (id: string | number): Promise<Obituary | null> => {
     try {
-      const response = await api.get('/obituaries/')
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
+      return await request('get', `/obituaries/${id}/`)
+    } catch {
+      return null
     }
   }
 
   // Ministries
   const getMinistries = async (category?: string): Promise<Ministry[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const params = category ? { category } : {}
-      const response = await api.get('/ministries/', { params })
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
-    }
+    const data = await request<any>('get', '/ministries/', null, category ? { category } : {})
+    return data.results || data
   }
 
   const getMinistry = async (slug: string): Promise<Ministry | null> => {
-    loading.value = true
-    error.value = null
     try {
-      const response = await api.get(`/ministries/${slug}/`)
-      return response.data
-    } catch (err) {
-      handleError(err)
+      return await request('get', `/ministries/${slug}/`)
+    } catch {
       return null
-    } finally {
-      loading.value = false
     }
   }
 
   const getMinistryCategories = async (): Promise<{ key: string, label: string }[]> => {
     try {
-      const response = await api.get('/ministries/categories/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/ministries/categories/', null, null, true)
+    } catch {
       return []
     }
   }
 
   // News
   const getNews = async (category?: string): Promise<News[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const params = category ? { category } : {}
-      const response = await api.get('/news/', { params })
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
-    }
+    const data = await request<any>('get', '/news/', null, category ? { category } : {})
+    return data.results || data
   }
 
-  const getNewsPaginated = async (page: number = 1, search?: string, category?: string): Promise<{ count: number, next: string | null, previous: string | null, results: News[] }> => {
-    loading.value = true
-    error.value = null
-    try {
-      const params: any = { page }
-      if (search) params.search = search
-      if (category) params.category = category
-
-      const response = await api.get('/news/', { params })
-      return response.data
-    } catch (err) {
-      handleError(err)
-      return { count: 0, next: null, previous: null, results: [] }
-    } finally {
-      loading.value = false
-    }
+  const getNewsPaginated = async (page: number = 1, search?: string, category?: string) => {
+    return request<{ count: number, next: string | null, previous: string | null, results: News[] }>(
+      'get',
+      '/news/',
+      null,
+      { page, search, category }
+    )
   }
 
   const getNewsBySlug = async (slug: string): Promise<News | null> => {
-    loading.value = true
-    error.value = null
     try {
-      const response = await api.get(`/news/${slug}/`)
-      return response.data
-    } catch (err) {
-      handleError(err)
+      return await request('get', `/news/${slug}/`)
+    } catch {
       return null
-    } finally {
-      loading.value = false
     }
   }
 
   const getFeaturedNews = async (): Promise<News[]> => {
     try {
-      const response = await api.get('/news/featured/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/news/featured/', null, null, true)
+    } catch {
       return []
     }
   }
 
   const getLatestNews = async (count: number = 6): Promise<News[]> => {
     try {
-      const response = await api.get('/news/latest/', { params: { count } })
-      return response.data
-    } catch (err) {
+      return await request('get', '/news/latest/', null, { count }, true)
+    } catch {
       return []
     }
   }
 
   // Resources
   const getResources = async (category?: string): Promise<Resource[]> => {
-    loading.value = true
-    error.value = null
-    try {
-      const params = category ? { category } : {}
-      const response = await api.get('/resources/', { params })
-      return response.data.results || response.data
-    } catch (err) {
-      handleError(err)
-      return []
-    } finally {
-      loading.value = false
-    }
+    const data = await request<any>('get', '/resources/', null, category ? { category } : {})
+    return data.results || data
   }
 
   const getResourceCategories = async (): Promise<{ key: string, label: string }[]> => {
     try {
-      const response = await api.get('/resources/categories/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/resources/categories/', null, null, true)
+    } catch {
       return []
     }
   }
 
   const trackDownload = async (id: number): Promise<number | null> => {
     try {
-      const response = await api.post(`/resources/${id}/download/`)
-      return response.data.download_count
-    } catch (err) {
+      const data = await request<any>('post', `/resources/${id}/download/`, null, null, true)
+      return data.download_count
+    } catch {
       return null
     }
   }
 
   // Contact
   const sendContactMessage = async (message: ContactMessage): Promise<boolean> => {
-    loading.value = true
-    error.value = null
     try {
-      await api.post('/contact/', message)
+      await request('post', '/contact/', message)
       return true
-    } catch (err) {
-      handleError(err)
+    } catch {
       return false
-    } finally {
-      loading.value = false
     }
   }
 
   // FAQs
   const getFAQs = async (): Promise<FAQ[]> => {
     try {
-      const response = await api.get('/faqs/')
-      return response.data.results || response.data
-    } catch (err) {
+      const data = await request<any>('get', '/faqs/', null, null, true)
+      return data.results || data
+    } catch {
       return []
     }
   }
@@ -264,9 +205,9 @@ export function useApi() {
   // Quotes
   const getQuotes = async (): Promise<Quote[]> => {
     try {
-      const response = await api.get('/quotes/')
-      return response.data.results || response.data
-    } catch (err) {
+      const data = await request<any>('get', '/quotes/', null, null, true)
+      return data.results || data
+    } catch {
       return []
     }
   }
@@ -274,9 +215,9 @@ export function useApi() {
   // Hero Slides
   const getHeroSlides = async (): Promise<HeroSlide[]> => {
     try {
-      const response = await api.get('/hero-slides/')
-      return response.data.results || response.data
-    } catch (err) {
+      const data = await request<any>('get', '/hero-slides/', null, null, true)
+      return data.results || data
+    } catch {
       return []
     }
   }
@@ -284,29 +225,30 @@ export function useApi() {
   // History Events
   const getHistoryEvents = async (): Promise<HistoryEvent[]> => {
     try {
-      const response = await api.get('/history/')
-      return response.data.results || response.data
-    } catch (err) {
+      const data = await request<any>('get', '/history/', null, null, true)
+      return data.results || data
+    } catch {
       return []
     }
   }
 
   const getHolyPersonsGrouped = async () => {
-    const response = await api.get('/holy-persons/by_title/')
-    return response.data
+    return request('get', '/holy-persons/by_title/')
   }
 
-  const getHolyPersonBySlug = async (slug: string) => {
-    const response = await api.get(`/holy-persons/${slug}/`)
-    return response.data
+  const getHolyPersonBySlug = async (slug: string): Promise<HolyPerson | null> => {
+    try {
+      return await request<HolyPerson>('get', `/holy-persons/${slug}/`)
+    } catch {
+      return null
+    }
   }
 
   // Stats
   const getStats = async (): Promise<SiteStats> => {
     try {
-      const response = await api.get('/stats/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/stats/', null, null, true)
+    } catch {
       return {
         brothers_count: 0,
         ministries_count: 0,
@@ -319,9 +261,8 @@ export function useApi() {
   // Site Info
   const getSiteInfo = async (): Promise<SiteInfo> => {
     try {
-      const response = await api.get('/site-info/')
-      return response.data
-    } catch (err) {
+      return await request('get', '/site-info/', null, null, true)
+    } catch {
       return {
         site_name: 'St. Joseph Province, Bangladesh',
         site_tagline: 'A community of faith, service, and education',
@@ -334,14 +275,24 @@ export function useApi() {
     }
   }
 
+  // About Page Config
+  const getAboutPageConfig = async (): Promise<AboutPageData | null> => {
+    try {
+      return await request('get', '/about-page-config/', null, null, true)
+    } catch {
+      return null
+    }
+  }
+
   return {
     loading,
     error,
     getTeamMembers,
     getBrothers,
+    getObituaries,
+    getObituary,
     getBrothersByLetter,
     getBrotherLetters,
-    getObituaries,
     getMinistries,
     getMinistry,
     getMinistryCategories,
@@ -362,5 +313,6 @@ export function useApi() {
     getHolyPersonBySlug,
     getStats,
     getSiteInfo,
+    getAboutPageConfig,
   }
 }

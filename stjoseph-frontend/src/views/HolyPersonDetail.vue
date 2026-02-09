@@ -1,7 +1,28 @@
 <template>
   <div class="min-h-screen bg-gray-50 pt-24 pb-16">
-    <div v-if="loading" class="flex justify-center py-20">
-      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-royal-blue"></div>
+    <div v-if="loading" class="container-custom py-12">
+      <div class="flex flex-col lg:flex-row gap-12 animate-pulse">
+        <div class="flex-1 space-y-8">
+           <div class="skeleton h-12 w-3/4"></div>
+           <div class="skeleton h-1 w-20 rounded-full"></div>
+           <div class="bg-white rounded-2xl p-8 space-y-6">
+             <div class="skeleton h-24 w-full rounded-xl"></div>
+             <div class="space-y-3">
+               <div class="skeleton h-4 w-full"></div>
+               <div class="skeleton h-4 w-full"></div>
+               <div class="skeleton h-4 w-5/6"></div>
+             </div>
+           </div>
+        </div>
+        <div class="lg:w-96 space-y-6">
+           <div class="skeleton aspect-[3/4] w-full rounded-2xl"></div>
+           <div class="bg-white rounded-xl p-6 space-y-4">
+             <div class="skeleton h-4 w-full"></div>
+             <div class="skeleton h-4 w-full"></div>
+             <div class="skeleton h-4 w-full"></div>
+           </div>
+        </div>
+      </div>
     </div>
 
     <div v-else-if="person" class="container-custom">
@@ -49,8 +70,8 @@
                   />
                 </div>
                 <div class="p-4 text-center bg-navy text-white">
-                  <h3 class="font-bold">{{ person.name }}</h3>
-                  <p class="text-sm opacity-80">{{ getTitleDisplay(person.title) }}</p>
+                  <h3 class="font-bold text-lg text-white mb-1">{{ person.name }}</h3>
+                  <p class="text-sm text-white/80 uppercase tracking-wide font-medium">{{ getTitleDisplay(person.title) }}</p>
                 </div>
               </div>
 

@@ -8,6 +8,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
 
+# Admin site customization
+admin.site.site_header = "St. Joseph Province"
+admin.site.site_title = "St. Joseph Province"
+admin.site.index_title = "Welcome to St. Joseph Province Admin Portal"
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('api.urls')),

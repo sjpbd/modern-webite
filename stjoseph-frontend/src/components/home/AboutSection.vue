@@ -1,5 +1,5 @@
 <template>
-  <section class="py-20 md:py-32 bg-cream relative overflow-hidden">
+  <section ref="sectionRef" class="py-20 md:py-32 bg-cream relative overflow-hidden">
     <!-- Decorative Elements -->
     <div class="absolute top-0 right-0 w-96 h-96 bg-gold/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
     <div class="absolute bottom-0 left-0 w-64 h-64 bg-royal-blue/5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl"></div>
@@ -7,7 +7,7 @@
     <div class="container-custom relative z-10">
       <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         <!-- Image -->
-        <div class="relative">
+        <div ref="imageRef" class="relative">
           <div class="relative rounded-2xl overflow-hidden shadow-royal">
             <img
               src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=800"
@@ -45,7 +45,7 @@
         </div>
 
         <!-- Content -->
-        <div class="lg:pl-8">
+        <div ref="contentRef" class="lg:pl-8">
           <span class="text-gold font-medium text-sm uppercase tracking-wider mb-4 block">
             About Us
           </span>
@@ -127,5 +127,44 @@
 </template>
 
 <script setup lang="ts">
-// About section component
+import { onMounted, ref } from 'vue'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const sectionRef = ref(null)
+const imageRef = ref(null)
+const contentRef = ref(null)
+
+onMounted(() => {
+  if (!sectionRef.value) return
+  
+  gsap.context(() => {
+    // Image animation
+    gsap.from(imageRef.value, {
+      scrollTrigger: {
+        trigger: imageRef.value,
+        start: 'top 80%',
+      },
+      x: -50,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out'
+    })
+
+    // Content animation
+    gsap.from(contentRef.value, {
+      scrollTrigger: {
+        trigger: contentRef.value,
+        start: 'top 80%',
+      },
+      x: 50,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out',
+      delay: 0.2
+    })
+  }, sectionRef.value)
+})
 </script>

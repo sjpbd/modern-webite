@@ -23,7 +23,10 @@
       </div>
 
       <!-- Ministry Cards -->
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div v-if="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <SkeletonCard v-for="i in 3" :key="i" />
+      </div>
+      <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         <RouterLink
           v-for="(ministry, index) in ministries"
           :key="ministry.id"
@@ -82,9 +85,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useApi } from '@/composables/useApi'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 import type { Ministry } from '@/types'
 
-const { getMinistries } = useApi()
+const { getMinistries, loading } = useApi()
 
 const ministries = ref<Ministry[]>([])
 

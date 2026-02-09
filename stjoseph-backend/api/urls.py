@@ -25,4 +25,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('stats/', views.dashboard_stats, name='dashboard-stats'),
     path('site-info/', views.site_info, name='site-info'),
+    path('about-page-config/', views.about_page_config, name='about-page-config'),
 ]

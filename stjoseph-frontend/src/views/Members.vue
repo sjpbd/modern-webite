@@ -7,8 +7,27 @@
       image="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=1920"
     />
 
+    <!-- Mobile Filter Toggle Button -->
+    <button
+      @click="isFilterOpen = !isFilterOpen"
+      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-gold to-gold-dark text-white rounded-full shadow-2xl z-50 flex items-center justify-center md:hidden transition-transform active:scale-95"
+    >
+      <svg v-if="!isFilterOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
     <!-- Search & Filter -->
-    <section class="py-8 bg-white border-b border-gold/20 sticky top-[72px] z-40 shadow-sm">
+    <section
+      :class="[
+        'bg-white border-b border-gold/20 sticky top-[64px] md:top-[72px] z-40 shadow-sm transition-all duration-300',
+        isFilterOpen ? 'block' : 'hidden md:block'
+      ]"
+      class="py-4 md:py-8"
+    >
       <div class="container-custom">
         <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
           <!-- Search -->
@@ -25,23 +44,25 @@
           </div>
 
           <!-- Letter Filter -->
-          <div class="flex flex-wrap gap-2 justify-center">
-            <button
-              @click="selectedLetter = ''"
-              class="w-10 h-10 rounded-lg text-sm font-medium transition-all duration-300"
-              :class="selectedLetter === '' ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
-            >
-              All
-            </button>
-            <button
-              v-for="letter in availableLetters"
-              :key="letter"
-              @click="selectedLetter = letter"
-              class="w-10 h-10 rounded-lg text-sm font-medium transition-all duration-300"
-              :class="selectedLetter === letter ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
-            >
-              {{ letter }}
-            </button>
+          <div class="w-full overflow-x-auto no-scrollbar pb-1">
+            <div class="flex md:flex-wrap gap-2 min-w-max md:justify-center">
+              <button
+                @click="selectedLetter = ''"
+                class="w-9 h-9 md:w-10 md:h-10 rounded-lg text-sm font-medium transition-all duration-300 flex-shrink-0"
+                :class="selectedLetter === '' ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
+              >
+                All
+              </button>
+              <button
+                v-for="letter in availableLetters"
+                :key="letter"
+                @click="selectedLetter = letter"
+                class="w-9 h-9 md:w-10 md:h-10 rounded-lg text-sm font-medium transition-all duration-300 flex-shrink-0"
+                :class="selectedLetter === letter ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
+              >
+                {{ letter }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -59,49 +80,55 @@
         </div>
 
         <!-- Grid -->
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <div
+        <div v-if="loading" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <SkeletonCard v-for="i in 8" :key="i" />
+        </div>
+        <div v-else class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <TiltCard
             v-for="brother in paginatedBrothers"
             :key="brother.id"
-            class="card-royal group"
+            :intensity="15"
+            :scale="1.05"
           >
-            <div class="relative h-64 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
-              <img
-                v-if="brother.image"
-                :src="brother.image"
-                :alt="brother.name"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div v-else class="w-full h-full flex items-center justify-center">
-                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center">
-                  <svg class="w-12 h-12 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
+            <div class="card-royal group h-full">
+              <div class="relative h-40 sm:h-52 md:h-64 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
+                <img
+                  v-if="brother.image"
+                  :src="brother.image"
+                  :alt="brother.name"
+                  class="w-full h-full object-cover transition-transform duration-500"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center">
+                  <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
                 </div>
+                
+                <!-- Gold Corner Accents -->
+                <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
+                <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
+                <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gold/50 rounded-bl-lg"></div>
+                <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-gold/50 rounded-br-lg"></div>
               </div>
-              
-              <!-- Gold Corner Accents -->
-              <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
-              <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
-              <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gold/50 rounded-bl-lg"></div>
-              <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-gold/50 rounded-br-lg"></div>
+              <div class="p-3 md:p-5">
+                <h3 class="font-display font-bold text-base md:text-lg text-navy mb-1 group-hover:text-gold transition-colors line-clamp-1">
+                  {{ brother.name }}
+                </h3>
+                <p v-if="brother.current_ministry" class="text-xs md:text-sm text-body/70 mb-2 line-clamp-1">
+                  {{ brother.current_ministry }}
+                </p>
+                <p v-if="brother.location" class="text-xs md:text-sm text-body/60 flex items-center line-clamp-1">
+                  <svg class="w-3 h-3 md:w-4 md:h-4 mr-1 text-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {{ brother.location }}
+                </p>
+              </div>
             </div>
-            <div class="p-5">
-              <h3 class="font-display font-bold text-lg text-navy mb-1 group-hover:text-gold transition-colors">
-                {{ brother.name }}
-              </h3>
-              <p v-if="brother.current_ministry" class="text-sm text-body/70 mb-2">
-                {{ brother.current_ministry }}
-              </p>
-              <p v-if="brother.location" class="text-sm text-body/60 flex items-center">
-                <svg class="w-4 h-4 mr-1 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                {{ brother.location }}
-              </p>
-            </div>
-          </div>
+          </TiltCard>
         </div>
 
         <!-- Empty State -->
@@ -163,14 +190,17 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useApi } from '@/composables/useApi'
 import PageHeader from '@/components/PageHeader.vue'
+import TiltCard from '@/components/TiltCard.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 import type { Brother } from '@/types'
 
-const { getBrothers } = useApi()
+const { getBrothers, loading } = useApi()
 
 const allBrothers = ref<Brother[]>([])
 const availableLetters = ref<string[]>([])
 const searchQuery = ref('')
 const selectedLetter = ref('')
+const isFilterOpen = ref(false)
 
 // Pagination
 const currentPage = ref(1)

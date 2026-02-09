@@ -34,60 +34,68 @@
     <!-- Ministries Grid -->
     <section class="py-16 md:py-24 bg-cream">
       <div class="container-custom">
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <router-link
+        <div v-if="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <SkeletonCard v-for="i in 6" :key="i" />
+        </div>
+        <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <TiltCard
             v-for="ministry in filteredMinistries"
             :key="ministry.id"
-            :to="{ name: 'ministry-detail', params: { slug: ministry.slug } }"
-            class="card-royal group block"
+            :intensity="12"
+            :scale="1.03"
           >
-            <div class="relative h-56 overflow-hidden">
-              <img
-                :src="ministry.image || ministryImages[ministry.category_slug || 'other']"
-                :alt="ministry.name"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/20 to-transparent"></div>
-              <div class="absolute top-4 left-4">
-                <span class="px-3 py-1 bg-gradient-to-r from-gold to-gold-dark text-white text-xs font-medium rounded-full shadow-gold">
-                  {{ ministry.category_display }}
-                </span>
+            <router-link
+              :to="{ name: 'ministry-detail', params: { slug: ministry.slug } }"
+              class="card-royal group block h-full"
+            >
+              <div class="relative h-56 overflow-hidden">
+                <img
+                  :src="ministry.image || ministryImages[ministry.category_slug || 'other']"
+                  :alt="ministry.name"
+                  class="w-full h-full object-cover transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/20 to-transparent"></div>
+                <div class="absolute top-4 left-4">
+                  <span class="px-3 py-1 bg-gradient-to-r from-gold to-gold-dark text-white text-xs font-medium rounded-full shadow-gold">
+                    {{ ministry.category_display }}
+                  </span>
+                </div>
+                
+                <!-- Gold Corner Accents -->
+                <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
+                <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
               </div>
-              
-              <!-- Gold Corner Accents -->
-              <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
-              <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
-            </div>
-            <div class="p-6">
-              <h3 class="font-display font-bold text-xl text-navy mb-3 group-hover:text-gold transition-colors">
-                {{ ministry.name }}
-              </h3>
-              <p class="text-body/70 text-sm mb-4 line-clamp-3">
-                {{ ministry.description }}
-              </p>
-              <div class="space-y-2">
-                <div v-if="ministry.location" class="flex items-center text-sm text-body/60">
-                  <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  {{ ministry.location }}
-                </div>
-                <div v-if="ministry.contact_person" class="flex items-center text-sm text-body/60">
-                  <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  {{ ministry.contact_person }}
-                </div>
-                <div v-if="ministry.contact_phone" class="flex items-center text-sm text-body/60">
-                  <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  {{ ministry.contact_phone }}
+              <div class="p-6">
+                <h3 class="font-display font-bold text-xl text-navy mb-3 group-hover:text-gold transition-colors">
+                  {{ ministry.name }}
+                </h3>
+                <p class="text-body/70 text-sm mb-4 line-clamp-3">
+                  {{ ministry.description }}
+                </p>
+                <div class="space-y-2">
+                  <div v-if="ministry.location" class="flex items-center text-sm text-body/60">
+                    <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {{ ministry.location }}
+                  </div>
+                  <div v-if="ministry.contact_person" class="flex items-center text-sm text-body/60">
+                    <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    {{ ministry.contact_person }}
+                  </div>
+                  <div v-if="ministry.contact_phone" class="flex items-center text-sm text-body/60">
+                    <svg class="w-4 h-4 mr-2 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    {{ ministry.contact_phone }}
+                  </div>
                 </div>
               </div>
-            </div>
-          </router-link>
+            </router-link>
+          </TiltCard>
         </div>
 
         <!-- Empty State -->
@@ -168,9 +176,11 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useApi } from '@/composables/useApi'
 import PageHeader from '@/components/PageHeader.vue'
+import TiltCard from '@/components/TiltCard.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
 import type { Ministry } from '@/types'
 
-const { getMinistries, getMinistryCategories } = useApi()
+const { getMinistries, getMinistryCategories, loading } = useApi()
 
 const ministries = ref<Ministry[]>([])
 const categories = ref<{key: string, label: string}[]>([])

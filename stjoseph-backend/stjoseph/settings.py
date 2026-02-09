@@ -66,6 +66,22 @@ try:
         'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
         'PAGE_SIZE': 20,
         'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
+        # Performance optimizations
+        'DEFAULT_RENDERER_CLASSES': [
+            'rest_framework.renderers.JSONRenderer',
+        ] if not DEBUG else [
+            'rest_framework.renderers.JSONRenderer',
+            'rest_framework.renderers.BrowsableAPIRenderer',
+        ],
+        # Rate limiting
+        'DEFAULT_THROTTLE_CLASSES': [
+            'rest_framework.throttling.AnonRateThrottle',
+            'rest_framework.throttling.UserRateThrottle'
+        ],
+        'DEFAULT_THROTTLE_RATES': {
+            'anon': '100/hour',  # Anonymous users
+            'user': '1000/hour'   # Authenticated users
+        }
     }
 except ImportError:
     REST_FRAMEWORK = {
@@ -74,6 +90,22 @@ except ImportError:
         ],
         'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
         'PAGE_SIZE': 20,
+        # Performance optimizations
+        'DEFAULT_RENDERER_CLASSES': [
+            'rest_framework.renderers.JSONRenderer',
+        ] if not DEBUG else [
+            'rest_framework.renderers.JSONRenderer',
+            'rest_framework.renderers.BrowsableAPIRenderer',
+        ],
+        # Rate limiting
+        'DEFAULT_THROTTLE_CLASSES': [
+            'rest_framework.throttling.AnonRateThrottle',
+            'rest_framework.throttling.UserRateThrottle'
+        ],
+        'DEFAULT_THROTTLE_RATES': {
+            'anon': '100/hour',
+            'user': '1000/hour'
+        }
     }
 
 MIDDLEWARE = [
@@ -119,9 +151,28 @@ WSGI_APPLICATION = 'stjoseph.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
+# Automatic database selection based on DATABASE_URL or default to SQLite for development
 DATABASES = {
     'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
 }
+
+# Performance optimizations for PostgreSQL
+if 'postgresql' in DATABASES['default']['ENGINE'] or 'psycopg2' in DATABASES['default']['ENGINE']:
+    # PostgreSQL-specific optimizations
+    DATABASES['default']['CONN_MAX_AGE'] = env.int('DB_CONN_MAX_AGE', default=600)  # Connection pooling (10 minutes)
+    DATABASES['default']['OPTIONS'] = {
+        'connect_timeout': 10,
+        'options': '-c statement_timeout=30000',  # 30 second query timeout
+    }
+    # For production: consider using pgBouncer for connection pooling
+    if not DEBUG:
+        DATABASES['default']['CONN_MAX_AGE'] = 0  # pgBouncer handles pooling
+else:
+    # SQLite optimizations for development
+    DATABASES['default']['OPTIONS'] = {
+        'timeout': 20,
+        'check_same_thread': False,  # Allow multi-threading
+    }
 
 
 # Password validation
@@ -195,3 +246,50 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@sjp.org.bd')
 ADMIN_EMAIL = env('ADMIN_EMAIL', default='admin@sjp.org.bd')
+
+# Caching Configuration
+# Use Redis in production for better performance, local-memory cache in development
+CACHE_URL = env('CACHE_URL', default=None)
+
+if CACHE_URL:
+    # Use cache URL from environment (Redis, Memcached, etc.)
+    CACHES = {
+        'default': env.cache_url('CACHE_URL')
+    }
+else:
+    # Default to local memory cache
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'unique-snowflake',
+            'OPTIONS': {
+                'MAX_ENTRIES': 1000
+            }
+        }
+    }
+
+# Cache timeouts (in seconds)
+CACHE_TTL = {
+    'site_config': 60 * 60,  # 1 hour
+    'news_list': 60 * 5,      # 5 minutes
+    'ministries': 60 * 30,    # 30 minutes
+    'brothers': 60 * 30,      # 30 minutes
+    'obituaries': 60 * 60,    # 1 hour
+    'resources': 60 * 15,     # 15 minutes
+    'hero_slides': 60 * 60,   # 1 hour
+}
+
+# Session configuration for production
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_HTTPONLY = True
+    SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
+    SECURE_HSTS_SECONDS = 31536000  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_BROWSER_XSS_FILTER = True
+    X_FRAME_OPTIONS = 'DENY'
+

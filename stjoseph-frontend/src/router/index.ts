@@ -40,6 +40,11 @@ const router = createRouter({
       component: () => import('@/views/Obituaries.vue'),
     },
     {
+      path: '/obituaries/:id',
+      name: 'obituary-detail',
+      component: () => import('@/views/ObituaryDetail.vue'),
+    },
+    {
       path: '/resources',
       name: 'resources',
       component: () => import('@/views/Resources.vue'),

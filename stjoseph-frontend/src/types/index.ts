@@ -20,6 +20,9 @@ export interface Brother {
   current_ministry?: string
   location?: string
   bio?: string
+  phone?: string
+  email?: string
+  order: number
   first_letter: string
 }
 
@@ -145,4 +148,27 @@ export interface SiteInfo {
   provincial_message?: string
   provincial_image?: string
   provincial_image_url?: string
+}
+
+export interface AboutPageData {
+  mission_title: string
+  mission_text: string
+  vision_title: string
+  vision_text: string
+  values_title: string
+  values_text: string
+  image1?: string
+  image2?: string
+  image1_url?: string
+  image2_url?: string
+}
+
+export interface HolyPerson {
+  id: number
+  name: string
+  slug: string
+  title: string
+  image?: string
+  short_description?: string
+  biography: string
 }
