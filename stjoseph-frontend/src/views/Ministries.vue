@@ -188,10 +188,30 @@
             <!-- Map Container -->
             <div class="md:col-span-8 flex flex-col">
               <div class="relative h-[380px] sm:h-[440px] lg:h-[490px] border border-gold/30 rounded-xl overflow-hidden shadow-md bg-navy/5">
+                <!-- Map / Satellite Style Switcher -->
+                <div class="absolute top-3 right-3 z-[400] inline-flex bg-white/95 backdrop-blur-sm rounded-lg shadow-md border border-gold/25 p-1">
+                  <button
+                    type="button"
+                    @click="setMapStyle('roadmap')"
+                    class="px-3 py-1 text-xs font-semibold rounded-md transition-colors"
+                    :class="mapStyle === 'roadmap' ? 'bg-navy text-white' : 'text-navy hover:bg-gold/10'"
+                  >
+                    Map
+                  </button>
+                  <button
+                    type="button"
+                    @click="setMapStyle('satellite')"
+                    class="px-3 py-1 text-xs font-semibold rounded-md transition-colors"
+                    :class="mapStyle === 'satellite' ? 'bg-navy text-white' : 'text-navy hover:bg-gold/10'"
+                  >
+                    Satellite
+                  </button>
+                </div>
+
                 <div id="ministry-map" class="w-full h-full z-10"></div>
               </div>
               <p class="text-xs text-body/50 mt-2 text-right">
-                Click any pin for details · Use + / − to zoom or drag to pan.
+                Focused on Bangladesh · Click any pin for details or use Map / Satellite view.
               </p>
             </div>
           </div>
@@ -217,9 +237,15 @@ const ministries = ref<Ministry[]>([])
 const categories = ref<{key: string, label: string}[]>([])
 const selectedCategory = ref('')
 const selectedDistrict = ref('')
+const mapStyle = ref<'roadmap' | 'satellite'>('roadmap')
 let mapInstance: L.Map | null = null
-const BANGLADESH_CENTER: [number, number] = [23.685, 90.3563]
+let activeTileLayer: L.TileLayer | null = null
+const BANGLADESH_CENTER: [number, number] = [23.75, 90.35]
 const BANGLADESH_ZOOM = 7
+const BANGLADESH_BOUNDS: L.LatLngBoundsExpression = [
+  [20.45, 87.9],
+  [26.7, 92.75],
+]
 
 const ministryImages: Record<string, string> = {
   education: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800',
@@ -296,6 +322,24 @@ const createCustomPinIcon = () => {
   })
 }
 
+const createTileLayer = (style: 'roadmap' | 'satellite') => {
+  const lyrs = style === 'satellite' ? 'y' : 'm'
+  return L.tileLayer(`https://{s}.google.com/vt/lyrs=${lyrs}&x={x}&y={y}&z={z}`, {
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    maxZoom: 19,
+    attribution: '&copy; Google Maps',
+  })
+}
+
+const setMapStyle = (style: 'roadmap' | 'satellite') => {
+  if (mapStyle.value === style || !mapInstance) return
+  mapStyle.value = style
+  if (activeTileLayer) {
+    mapInstance.removeLayer(activeTileLayer)
+  }
+  activeTileLayer = createTileLayer(style).addTo(mapInstance)
+}
+
 const initMap = () => {
   const mapContainer = document.getElementById('ministry-map')
   if (!mapContainer) return
@@ -305,18 +349,16 @@ const initMap = () => {
     mapInstance = null
   }
 
-  // Center on Bangladesh and disable scrollWheelZoom so page scrolling is never hijacked
+  // Focus squarely on Bangladesh and disable scrollWheelZoom so page scrolling is never hijacked
   const map = L.map('ministry-map', {
     scrollWheelZoom: false,
+    minZoom: 6,
+    maxBounds: BANGLADESH_BOUNDS,
+    maxBoundsViscosity: 0.85,
   }).setView(BANGLADESH_CENTER, BANGLADESH_ZOOM)
   mapInstance = map
 
-  // Clean, high-DPI CartoDB Voyager basemap
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  }).addTo(map)
+  activeTileLayer = createTileLayer(mapStyle.value).addTo(map)
 
   const pinIcon = createCustomPinIcon()
 
