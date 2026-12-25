@@ -57,13 +57,13 @@
 
         <!-- Image Slide (Default) -->
         <img
-          v-else-if="(slide.image_url || slide.image) && !failedSlides[slide.id]"
+          v-else-if="shouldLoadSlideImage(index) && (slide.image_url || slide.image) && !failedSlides[slide.id]"
           :src="slide.image_url || slide.image"
           :alt="slide.title"
-          :fetchpriority="index === 0 ? 'high' : 'auto'"
+          :fetchpriority="index === currentSlide ? 'high' : 'low'"
           loading="eager"
           decoding="async"
-          @load="loadedSlides[slide.id] = true"
+          @load="onSlideImageLoad(slide.id, index)"
           @error="failedSlides[slide.id] = true"
           class="w-full h-full object-cover transition-opacity duration-300"
           :class="loadedSlides[slide.id] ? 'opacity-100' : 'opacity-0'"
@@ -173,12 +173,41 @@ import type { HeroSlide } from '@/types'
 
 const { getHeroSlides } = useApi()
 
-const slides = ref<HeroSlide[]>([])
-const loadingSlides = ref(true)
+const HERO_CACHE_KEY = 'sjp_hero_slides_v1'
+const readCachedSlides = (): HeroSlide[] => {
+  try {
+    const raw = localStorage.getItem(HERO_CACHE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+const initialSlides = readCachedSlides()
+const slides = ref<HeroSlide[]>(initialSlides)
+const loadingSlides = ref(initialSlides.length === 0)
 const currentSlide = ref(0)
 const prevSlideIndex = ref<number | null>(null)
 const loadedSlides = ref<Record<number, boolean>>({})
 const failedSlides = ref<Record<number, boolean>>({})
+const preloadRest = ref(false)
+
+const shouldLoadSlideImage = (index: number) => {
+  if (preloadRest.value) return true
+  const total = slides.value.length
+  if (total === 0) return false
+  const next = (currentSlide.value + 1) % total
+  return index === currentSlide.value || index === next
+}
+
+const onSlideImageLoad = (slideId: number, index: number) => {
+  loadedSlides.value[slideId] = true
+  if (index === 0) {
+    preloadRest.value = true
+  }
+}
 
 const getSlideLayerClass = (index: number) => {
   if (index === currentSlide.value) return 'opacity-100 z-10'
@@ -266,11 +295,20 @@ const resetAutoPlay = () => {
 }
 
 onMounted(async () => {
+  if (slides.value.length > 0) {
+    resetAutoPlay()
+  }
+
   try {
     const fetchedSlides = await getHeroSlides()
     if (fetchedSlides.length > 0) {
       slides.value = fetchedSlides
-    } else {
+      try {
+        localStorage.setItem(HERO_CACHE_KEY, JSON.stringify(fetchedSlides))
+      } catch {
+        // Ignore storage quota errors
+      }
+    } else if (slides.value.length === 0) {
       slides.value = [
         {
           id: 1,
