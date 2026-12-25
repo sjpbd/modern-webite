@@ -154,43 +154,51 @@
         <div v-if="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
           <SkeletonCard v-for="i in 6" :key="i" />
         </div>
-        <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div
-            v-for="(resource, index) in filteredResources"
+            v-for="resource in filteredResources"
             :key="resource.id"
-            class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-transparent hover:border-gold/20 flex flex-col"
-            :class="`animate-fade-in-up animate-delay-${(index % 6) * 100}`"
+            class="group bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-royal transition-[box-shadow,border-color,transform] duration-300 border border-gold/15 hover:border-gold/35 flex flex-col"
           >
             <!-- Card Thumbnail -->
             <div 
               @click="isFlipbookCategory(resource.category) ? openFlipbook(resource) : handleDownload(resource)"
-              class="relative h-60 overflow-hidden bg-navy/5 cursor-pointer"
+              class="relative h-60 overflow-hidden bg-navy cursor-pointer"
             >
               <img
                 v-if="resource.thumbnail"
                 :src="resource.thumbnail"
                 :alt="resource.title"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gold/10 to-transparent">
-                <svg class="w-12 h-12 text-gold/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+              <div v-else class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy via-royal-blue-dark to-navy relative overflow-hidden p-6 text-center">
+                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #d4af37 1px, transparent 0); background-size: 22px 22px;"></div>
+                <div class="absolute -bottom-6 -right-4 text-gold/10 text-8xl font-serif select-none pointer-events-none leading-none">✝</div>
+                <div class="w-14 h-14 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center mb-3 relative z-10">
+                  <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <p class="text-xs uppercase tracking-[0.2em] text-gold/90 font-semibold relative z-10">
+                  {{ isFlipbookCategory(resource.category) ? 'Digital Publication' : 'Official Document' }}
+                </p>
               </div>
 
               <!-- Category Badge -->
-              <div class="absolute top-4 left-4">
-                <span class="px-3 py-1 bg-white/90 backdrop-blur-sm text-gold-dark text-xs font-bold rounded-lg shadow-sm">
-                  {{ resource.category_display }}
+              <div v-if="resource.category_display || resource.category" class="absolute top-4 left-4 z-10">
+                <span class="px-3 py-1 bg-white/95 text-gold-dark text-xs font-bold rounded-lg shadow-sm border border-gold/20">
+                  {{ resource.category_display || getCategoryLabel(resource.category) }}
                 </span>
               </div>
               
               <!-- Hover Overlay -->
-              <div class="absolute inset-0 bg-navy/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+              <div class="absolute inset-0 bg-navy/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-4 z-20">
                 <button 
                   v-if="isFlipbookCategory(resource.category)"
-                  @click="openFlipbook(resource)" 
-                  class="w-12 h-12 bg-gold text-white rounded-full flex items-center justify-center shadow-lg transform scale-0 group-hover:scale-100 transition-transform duration-300"
+                  @click.stop="openFlipbook(resource)" 
+                  class="w-12 h-12 bg-gold text-white rounded-full flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-200"
                   title="Read Online"
                 >
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -198,8 +206,8 @@
                   </svg>
                 </button>
                 <button 
-                  @click="handleDownload(resource)"
-                  class="w-12 h-12 bg-white text-navy rounded-full flex items-center justify-center shadow-lg transform scale-0 group-hover:scale-100 transition-transform duration-300 delay-75"
+                  @click.stop="handleDownload(resource)"
+                  class="w-12 h-12 bg-white text-navy rounded-full flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-200"
                   :title="isFlipbookCategory(resource.category) ? 'Download PDF' : 'View / Download'"
                 >
                   <svg v-if="!isFlipbookCategory(resource.category)" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,30 +221,33 @@
             </div>
 
             <!-- Card Body -->
-            <div class="p-8 flex-1 flex flex-col justify-between">
+            <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
               <div>
-                <h3 class="font-display font-bold text-xl text-navy mb-3 group-hover:text-gold transition-colors line-clamp-2">
+                <h3 class="font-display font-bold text-xl text-navy mb-2 group-hover:text-gold transition-colors line-clamp-2">
                   {{ resource.title }}
                 </h3>
-                <p v-if="resource.description" class="text-body/60 text-sm mb-6 line-clamp-2 italic">
+                <p
+                  v-if="resource.description && resource.description.trim().toLowerCase() !== resource.title.trim().toLowerCase()"
+                  class="text-body/65 text-sm mb-5 line-clamp-2"
+                >
                   {{ resource.description }}
                 </p>
               </div>
               
-              <div class="flex items-center justify-between pt-6 border-t border-gold/10">
+              <div class="flex items-center justify-between pt-5 mt-4 border-t border-gold/15">
                 <div class="flex items-center gap-2">
                    <div class="w-8 h-8 rounded-full bg-gold/10 flex items-center justify-center">
                      <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                      </svg>
                    </div>
-                   <span class="text-xs font-bold text-navy/40 uppercase tracking-tighter">
+                   <span class="text-xs font-bold text-navy/50 uppercase tracking-tight">
                      {{ formatDate(resource.created_at) }}
                    </span>
                 </div>
-                <div class="flex items-center gap-1 text-xs font-bold text-gold">
-                   <span>{{ resource.file_size || 'PDF' }}</span>
-                </div>
+                <span class="px-2.5 py-1 rounded-md bg-gold/10 text-gold-dark text-xs font-bold">
+                  {{ resource.file_size || 'PDF' }}
+                </span>
               </div>
             </div>
           </div>
