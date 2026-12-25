@@ -425,10 +425,19 @@ const initMap = () => {
           </div>
         `
         marker.bindTooltip(tooltipContent, {
-          direction: 'auto',
-          offset: L.point(0, -34),
+          direction: 'top',
+          offset: L.point(0, -38),
           opacity: 1,
           className: 'sjp-map-tooltip',
+        })
+        marker.on('mouseover', () => {
+          const tooltip = marker.getTooltip()
+          if (!tooltip) return
+          const pt = map.latLngToContainerPoint(latLng)
+          const nearTop = pt.y < 230
+          tooltip.options.direction = nearTop ? 'bottom' : 'top'
+          tooltip.options.offset = nearTop ? L.point(0, 8) : L.point(0, -38)
+          tooltip.update()
         })
         marker.on('click', () => {
           marker.closeTooltip()
