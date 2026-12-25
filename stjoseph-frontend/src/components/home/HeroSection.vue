@@ -13,64 +13,64 @@
 
     <!-- Background Media (Images / Uploaded Video / YouTube) -->
     <div class="absolute inset-0">
-      <TransitionGroup name="fade">
+      <div
+        v-for="(slide, index) in slides"
+        :key="slide.id"
+        class="absolute inset-0 overflow-hidden transition-opacity duration-700 ease-out"
+        :class="getSlideLayerClass(index)"
+      >
+        <!-- Uploaded Video -->
+        <video
+          v-if="slide.media_type === 'video' && (slide.video_url || slide.video)"
+          :ref="(el) => setVideoRef(el, index)"
+          :src="slide.video_url || slide.video"
+          :poster="slide.image_url || slide.image || undefined"
+          :autoplay="index === currentSlide && !prefersReducedMotion"
+          :muted="isMuted"
+          loop
+          playsinline
+          :preload="index === currentSlide ? 'auto' : 'none'"
+          class="w-full h-full object-cover"
+        />
+
+        <!-- YouTube Video (Full-Bleed Responsive Cover) -->
         <div
-          v-for="(slide, index) in slides"
-          :key="slide.id"
-          v-show="currentSlide === index"
-          class="absolute inset-0 overflow-hidden"
+          v-else-if="slide.media_type === 'youtube' && getYoutubeId(slide)"
+          class="relative w-full h-full overflow-hidden pointer-events-none"
         >
-          <!-- Uploaded Video -->
-          <video
-            v-if="slide.media_type === 'video' && (slide.video_url || slide.video)"
-            :ref="(el) => setVideoRef(el, index)"
-            :src="slide.video_url || slide.video"
-            :poster="slide.image_url || slide.image || undefined"
-            :autoplay="index === currentSlide && !prefersReducedMotion"
-            :muted="isMuted"
-            loop
-            playsinline
-            :preload="index === currentSlide ? 'auto' : 'none'"
-            class="w-full h-full object-cover"
-          />
-
-          <!-- YouTube Video (Full-Bleed Responsive Cover) -->
-          <div
-            v-else-if="slide.media_type === 'youtube' && getYoutubeId(slide)"
-            class="relative w-full h-full overflow-hidden pointer-events-none"
-          >
-            <img
-              v-if="slide.image_url || slide.image"
-              :src="slide.image_url || slide.image"
-              :alt="slide.title"
-              class="absolute inset-0 w-full h-full object-cover"
-            />
-            <iframe
-              v-if="currentSlide === index"
-              :src="getYoutubeEmbedUrl(slide)"
-              :title="slide.title"
-              class="hero-youtube-iframe"
-              frameborder="0"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
-
-          <!-- Image Slide (Default) -->
           <img
-            v-else-if="(slide.image_url || slide.image) && !failedSlides[slide.id]"
+            v-if="slide.image_url || slide.image"
             :src="slide.image_url || slide.image"
             :alt="slide.title"
-            :fetchpriority="index === 0 ? 'high' : 'low'"
-            :loading="index === 0 ? 'eager' : 'lazy'"
-            decoding="async"
-            @error="failedSlides[slide.id] = true"
-            class="w-full h-full object-cover"
+            class="absolute inset-0 w-full h-full object-cover"
           />
-
-          <div class="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-black/20 pointer-events-none"></div>
+          <iframe
+            v-if="currentSlide === index"
+            :src="getYoutubeEmbedUrl(slide)"
+            :title="slide.title"
+            class="hero-youtube-iframe"
+            frameborder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+          ></iframe>
         </div>
-      </TransitionGroup>
+
+        <!-- Image Slide (Default) -->
+        <img
+          v-else-if="(slide.image_url || slide.image) && !failedSlides[slide.id]"
+          :src="slide.image_url || slide.image"
+          :alt="slide.title"
+          :fetchpriority="index === 0 ? 'high' : 'auto'"
+          loading="eager"
+          decoding="async"
+          @load="loadedSlides[slide.id] = true"
+          @error="failedSlides[slide.id] = true"
+          class="w-full h-full object-cover transition-opacity duration-300"
+          :class="loadedSlides[slide.id] ? 'opacity-100' : 'opacity-0'"
+        />
+
+        <div class="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-black/20 pointer-events-none"></div>
+      </div>
     </div>
 
     <!-- Floating Decorations -->
@@ -176,7 +176,15 @@ const { getHeroSlides } = useApi()
 const slides = ref<HeroSlide[]>([])
 const loadingSlides = ref(true)
 const currentSlide = ref(0)
+const prevSlideIndex = ref<number | null>(null)
+const loadedSlides = ref<Record<number, boolean>>({})
 const failedSlides = ref<Record<number, boolean>>({})
+
+const getSlideLayerClass = (index: number) => {
+  if (index === currentSlide.value) return 'opacity-100 z-10'
+  if (index === prevSlideIndex.value) return 'opacity-100 z-0 pointer-events-none'
+  return 'opacity-0 z-0 pointer-events-none'
+}
 const isMuted = ref(true)
 const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const videoRefs = ref<Record<number, HTMLVideoElement | null>>({})
@@ -225,7 +233,8 @@ const toggleMute = () => {
   }
 }
 
-watch(currentSlide, (activeIdx) => {
+watch(currentSlide, (activeIdx, oldIdx) => {
+  prevSlideIndex.value = oldIdx
   Object.entries(videoRefs.value).forEach(([idx, videoEl]) => {
     if (!videoEl) return
     if (Number(idx) === activeIdx && !prefersReducedMotion) {
