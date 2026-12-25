@@ -12,7 +12,7 @@
     <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23d4af37\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
 
     <!-- Background Media (Images / Uploaded Video / YouTube) -->
-    <div class="absolute inset-0">
+    <div class="absolute inset-0 z-0">
       <div
         v-for="(slide, index) in slides"
         :key="slide.id"
@@ -87,7 +87,7 @@
     </div>
 
     <!-- Content (Bottom Middle) -->
-    <div class="relative h-full flex items-end justify-center pb-16 md:pb-20">
+    <div class="relative z-20 h-full flex items-end justify-center pb-16 md:pb-20 pointer-events-none">
       <div class="container-custom">
         <div class="max-w-5xl mx-auto text-center px-4">
           <Transition
@@ -110,7 +110,7 @@
     </div>
 
     <!-- Slide Indicators -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-3">
       <button
         v-for="(_, index) in slides"
         :key="index"
@@ -123,7 +123,7 @@
     <!-- Navigation Arrows -->
     <button
       @click="prevSlide"
-      class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-gold transition-all duration-300 hover:scale-110 border border-white/20"
+      class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-gold transition-all duration-300 hover:scale-110 border border-white/20"
     >
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -131,7 +131,7 @@
     </button>
     <button
       @click="nextSlide"
-      class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-gold transition-all duration-300 hover:scale-110 border border-white/20"
+      class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-gold transition-all duration-300 hover:scale-110 border border-white/20"
     >
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
