@@ -361,6 +361,17 @@ const initMap = () => {
   activeTileLayer = createTileLayer(mapStyle.value).addTo(map)
 
   const pinIcon = createCustomPinIcon()
+  const supportsHover =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
 
   // Add markers and fit bounds when markers exist
   const markerCoords: [number, number][] = []
@@ -369,23 +380,60 @@ const initMap = () => {
       const latLng: [number, number] = [Number(ministry.latitude), Number(ministry.longitude)]
       markerCoords.push(latLng)
 
-      const categoryLabel = ministry.category_display || ''
+      const safeName = escapeHtml(ministry.name || '')
+      const safeLocation = escapeHtml(ministry.location || ministry.district || '')
+      const safeCategory = escapeHtml(ministry.category_display || '')
+      const safeImage = ministry.image ? escapeHtml(ministry.image) : ''
+
+      const imageBlock = safeImage
+        ? `<div style="width:100%;height:96px;border-radius:8px;overflow:hidden;margin-bottom:8px;background:#f1f5f9;">
+             <img src="${safeImage}" alt="${safeName}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+           </div>`
+        : ''
+
+      const categoryBadge = safeCategory
+        ? `<span style="display:inline-block;padding:2px 8px;border-radius:9999px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">${safeCategory}</span>`
+        : ''
+
       const popupContent = `
-        <div style="min-width: 210px; font-family: inherit;">
-          ${categoryLabel ? `<span style="display:inline-block;padding:2px 8px;border-radius:9999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:600;margin-bottom:6px;">${categoryLabel}</span>` : ''}
-          <h3 style="font-weight:700;color:#0f172a;font-size:14px;margin:0 0 4px 0;">${ministry.name}</h3>
-          <p style="font-size:12px;color:#475569;margin:0 0 8px 0;">${ministry.location || ministry.district || ''}</p>
-          <a href="/ministries/${ministry.slug}" style="color:#b8941f;font-size:12px;font-weight:600;text-decoration:none;">View Details &rarr;</a>
+        <div style="width: 230px; max-width: 72vw; font-family: inherit;">
+          ${imageBlock}
+          ${categoryBadge}
+          <h3 style="font-weight:700;color:#0f172a;font-size:14px;line-height:1.3;margin:0 0 4px 0;">${safeName}</h3>
+          ${safeLocation ? `<p style="font-size:12px;color:#475569;margin:0 0 8px 0;">${safeLocation}</p>` : ''}
+          <a href="/ministries/${encodeURIComponent(ministry.slug)}" style="display:inline-block;color:#b8941f;font-size:12px;font-weight:700;text-decoration:none;">View Details &rarr;</a>
         </div>
       `
-      
-      L.marker(latLng, { icon: pinIcon })
+
+      const marker = L.marker(latLng, { icon: pinIcon })
         .addTo(map)
         .bindPopup(popupContent, {
           autoPan: true,
           autoPanPaddingTopLeft: L.point(20, 70),
           autoPanPaddingBottomRight: L.point(20, 20),
         })
+
+      // Show responsive hover preview card on desktop (hover-capable) devices
+      if (supportsHover) {
+        const tooltipContent = `
+          <div style="width: 210px; font-family: inherit; white-space: normal;">
+            ${imageBlock}
+            ${categoryBadge}
+            <div style="font-weight:700;color:#0f172a;font-size:13px;line-height:1.3;margin-bottom:2px;">${safeName}</div>
+            ${safeLocation ? `<div style="font-size:11px;color:#64748b;margin-bottom:4px;">${safeLocation}</div>` : ''}
+            <div style="font-size:10px;color:#b8941f;font-weight:600;">Click pin for details</div>
+          </div>
+        `
+        marker.bindTooltip(tooltipContent, {
+          direction: 'auto',
+          offset: L.point(0, -34),
+          opacity: 1,
+          className: 'sjp-map-tooltip',
+        })
+        marker.on('click', () => {
+          marker.closeTooltip()
+        })
+      }
     }
   })
 
@@ -394,3 +442,17 @@ const initMap = () => {
   }
 }
 </script>
+
+<style>
+.sjp-map-tooltip {
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+}
+
+.sjp-map-tooltip::before {
+  display: none;
+}
+</style>
