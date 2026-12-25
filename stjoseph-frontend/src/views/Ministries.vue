@@ -157,7 +157,7 @@
                 {{ ministries.length }} ministries across {{ sortedDistricts.length }} districts — click a district to zoom.
               </p>
 
-              <div v-if="sortedDistricts.length > 0" class="space-y-2 max-h-[360px] md:max-h-[430px] overflow-y-auto pr-1.5">
+              <div v-if="sortedDistricts.length > 0" class="space-y-2 max-h-[380px] md:max-h-[510px] overflow-y-auto pr-1.5">
                 <button
                   v-for="[district, count] in sortedDistricts"
                   :key="district"
@@ -187,7 +187,7 @@
 
             <!-- Map Container -->
             <div class="md:col-span-8 flex flex-col">
-              <div class="relative h-[380px] sm:h-[440px] lg:h-[490px] border border-gold/30 rounded-xl overflow-hidden shadow-md bg-navy/5">
+              <div class="relative h-[420px] sm:h-[500px] lg:h-[580px] border border-gold/30 rounded-xl overflow-hidden shadow-md bg-navy/5">
                 <!-- Map / Satellite Style Switcher -->
                 <div class="absolute top-3 right-3 z-[400] inline-flex bg-white/95 backdrop-blur-sm rounded-lg shadow-md border border-gold/25 p-1">
                   <button
