@@ -1,5 +1,29 @@
 # Deployment Guide to DigitalOcean (Ubuntu + PostgreSQL)
 
+## Quick One-Line Production Deployment (Recommended: Docker Compose)
+
+On any server with Docker & Docker Compose v2 installed:
+
+```bash
+./docker-deploy.sh
+```
+
+Or directly via Docker Compose (after copying `.env.docker.example` to `.env.docker` and setting secrets):
+
+```bash
+docker compose --env-file .env.docker up -d --build --remove-orphans
+```
+
+This starts **PostgreSQL 16**, **Redis 7**, **Django + Gunicorn**, and **Nginx** (serving the Vue 3 production bundle, `/static/`, `/media/`, and proxying `/api/` + `/admin/`) with healthchecks and persistent volumes. To create a Django admin user on first deploy:
+
+```bash
+docker compose --env-file .env.docker exec backend python manage.py createsuperuser
+```
+
+---
+
+## Manual Setup (Ubuntu + PostgreSQL + Systemd)
+
 This guide explains how to deploy the St. Joseph Province website on a DigitalOcean Ubuntu server using the provided configurations.
 
 ## Prerequisites
