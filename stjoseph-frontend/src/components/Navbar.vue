@@ -181,16 +181,16 @@
       >
         <div
           v-if="isMenuOpen"
-          class="lg:hidden fixed inset-0 z-[100] overflow-hidden"
+          class="lg:hidden fixed inset-0 z-[100] overflow-hidden bg-white"
         >
-          <!-- Fixed Backdrop -->
-          <div class="fixed inset-0 bg-white -z-10"></div>
-          <div class="fixed inset-0 bg-gradient-to-br from-gold/10 via-transparent to-royal-blue/10 -z-10"></div>
+          <!-- Backdrop Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-gold/10 via-transparent to-royal-blue/10 pointer-events-none z-0"></div>
           
           <!-- Close Button - Fixed at top right -->
           <button
+            type="button"
             @click="isMenuOpen = false"
-            class="fixed top-6 right-6 z-[120] w-12 h-12 rounded-full bg-navy text-white hover:bg-gold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110 flex items-center justify-center group"
+            class="fixed top-6 right-6 z-[120] w-12 h-12 rounded-full bg-navy text-white hover:bg-gold transition-colors duration-200 shadow-lg flex items-center justify-center group"
             aria-label="Close Menu"
           >
             <svg class="w-6 h-6 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -199,37 +199,29 @@
           </button>
           
           <!-- Scrollable Content Layer -->
-          <div class="absolute inset-0 overflow-y-auto pt-24 pb-12 px-6">
+          <div class="relative z-10 h-full overflow-y-auto pt-24 pb-12 px-6">
             <div class="flex flex-col gap-1 max-w-lg mx-auto">
-              <template v-for="(item, index) in navItems" :key="item.path">
+              <template v-for="item in navItems" :key="item.path">
                 <!-- Standard Link -->
-                <div 
+                <RouterLink
                   v-if="!item.children"
-                  class="overflow-hidden"
+                  :to="item.path"
+                  @click="handleMobileLinkClick(item.path)"
+                  class="px-4 py-4 text-2xl font-display font-bold text-navy border-b border-gray-100 hover:text-gold transition-colors flex items-center justify-between group"
+                  active-class="text-gold"
                 >
-                  <RouterLink
-                    :to="item.path"
-                    @click="isMenuOpen = false"
-                    class="block px-4 py-4 text-2xl font-display font-bold text-navy border-b border-gray-100/50 hover:text-gold transition-colors flex items-center justify-between group"
-                    :class="`animate-slide-in-right animate-delay-${index * 100}`"
-                    active-class="text-gold"
-                  >
-                    {{ item.name }}
-                    <svg class="w-6 h-6 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </RouterLink>
-                </div>
+                  {{ item.name }}
+                  <svg class="w-6 h-6 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </RouterLink>
 
                 <!-- Collapsible Group -->
-                <div 
-                  v-else 
-                  class="flex flex-col"
-                  :class="`animate-slide-in-right animate-delay-${index * 100}`"
-                >
+                <div v-else class="flex flex-col">
                   <button
+                    type="button"
                     @click="toggleMobileSubmenu(item.name)"
-                    class="flex items-center justify-between px-4 py-4 text-2xl font-display font-bold text-navy border-b border-gray-100/50"
+                    class="flex items-center justify-between px-4 py-4 text-2xl font-display font-bold text-navy border-b border-gray-100"
                   >
                     {{ item.name }}
                     <svg 
@@ -240,35 +232,26 @@
                     </svg>
                   </button>
                   
-                  <Transition
-                    enter-active-class="transition-all duration-300 ease-out"
-                    enter-from-class="max-h-0 opacity-0"
-                    enter-to-class="max-h-96 opacity-100"
-                    leave-active-class="transition-all duration-200 ease-in"
-                    leave-from-class="max-h-96 opacity-100"
-                    leave-to-class="max-h-0 opacity-0"
-                  >
-                    <div v-show="activeSubmenu === item.name" class="overflow-hidden bg-gray-50/50 rounded-xl mt-2 mx-2">
-                      <RouterLink
-                        v-for="child in item.children"
-                        :key="child.path"
-                        :to="child.path"
-                        @click="isMenuOpen = false"
-                        class="block px-6 py-4 text-lg font-medium text-navy/70 border-b border-white/50 last:border-0 hover:text-gold"
-                        active-class="text-gold bg-gold/5"
-                      >
-                        {{ child.name }}
-                      </RouterLink>
-                    </div>
-                  </Transition>
+                  <div v-show="activeSubmenu === item.name" class="bg-gray-50/80 rounded-xl mt-2 mx-2">
+                    <RouterLink
+                      v-for="child in item.children"
+                      :key="child.path"
+                      :to="child.path"
+                      @click="handleMobileLinkClick(child.path)"
+                      class="block px-6 py-4 text-lg font-medium text-navy/80 border-b border-white/60 last:border-0 hover:text-gold"
+                      active-class="text-gold bg-gold/5"
+                    >
+                      {{ child.name }}
+                    </RouterLink>
+                  </div>
                 </div>
               </template>
 
               <!-- Mobile CTA -->
-              <div class="mt-8 px-4" :class="`animate-slide-in-bottom animate-delay-${navItems.length * 100}`">
+              <div class="mt-8 px-4">
                 <RouterLink
                   to="/contact"
-                  @click="isMenuOpen = false"
+                  @click="handleMobileLinkClick('/contact')"
                   class="flex items-center justify-center w-full py-5 rounded-2xl bg-gradient-to-r from-navy to-royal-blue text-white font-display font-bold text-xl shadow-royal"
                 >
                   Contact Us
@@ -313,9 +296,16 @@ const toggleDesktopDropdown = (name: string) => {
   openDropdown.value = openDropdown.value === name ? null : name
 }
 
+const handleMobileLinkClick = (path: string) => {
+  if (route.path === path) {
+    isMenuOpen.value = false
+  }
+}
+
 watch(() => route.fullPath, () => {
   openDropdown.value = null
   isMenuOpen.value = false
+  activeSubmenu.value = null
 })
 
 // Lock body scroll when menu is open
