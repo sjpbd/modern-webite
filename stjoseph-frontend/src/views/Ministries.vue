@@ -243,8 +243,8 @@ let activeTileLayer: L.TileLayer | null = null
 const BANGLADESH_CENTER: [number, number] = [23.75, 90.35]
 const BANGLADESH_ZOOM = 7
 const BANGLADESH_BOUNDS: L.LatLngBoundsExpression = [
-  [20.45, 87.9],
-  [26.7, 92.75],
+  [18.5, 86.0],
+  [28.5, 94.5],
 ]
 
 const ministryImages: Record<string, string> = {
@@ -381,7 +381,11 @@ const initMap = () => {
       
       L.marker(latLng, { icon: pinIcon })
         .addTo(map)
-        .bindPopup(popupContent)
+        .bindPopup(popupContent, {
+          autoPan: true,
+          autoPanPaddingTopLeft: L.point(20, 70),
+          autoPanPaddingBottomRight: L.point(20, 20),
+        })
     }
   })
 
