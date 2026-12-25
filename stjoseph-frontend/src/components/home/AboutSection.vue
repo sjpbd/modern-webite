@@ -178,7 +178,7 @@ const defaultGallery: AboutGalleryImage[] = [
 
 const sectionRef = ref<HTMLElement | null>(null)
 const isVisible = ref(false)
-const galleryImages = ref<AboutGalleryImage[]>(defaultGallery)
+const galleryImages = ref<AboutGalleryImage[]>([])
 const currentImage = ref(0)
 const failedImages = ref<Record<number, boolean>>({})
 const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -236,9 +236,11 @@ onMounted(async () => {
     if (config?.home_gallery && config.home_gallery.length > 0) {
       galleryImages.value = config.home_gallery
       currentImage.value = 0
+    } else {
+      galleryImages.value = defaultGallery
     }
   } catch {
-    // Keep defaultGallery fallback on error
+    galleryImages.value = defaultGallery
   }
 
   startGalleryTimer()

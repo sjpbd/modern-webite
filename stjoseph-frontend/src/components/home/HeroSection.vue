@@ -173,33 +173,8 @@ import type { HeroSlide } from '@/types'
 
 const { getHeroSlides } = useApi()
 
-const slides = ref<HeroSlide[]>([
-  {
-    id: 1,
-    title: 'Welcome to St. Joseph Province',
-    subtitle: 'A community of faith, service, and education',
-    image: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=1920',
-    button_text: 'Explore Our Mission',
-    button_link: '/about',
-  },
-  {
-    id: 2,
-    title: 'Educating Hearts and Minds',
-    subtitle: 'Following the vision of Blessed Basil Moreau',
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1920',
-    button_text: 'Our Ministries',
-    button_link: '/ministries',
-  },
-  {
-    id: 3,
-    title: 'Serving the Poor and Marginalized',
-    subtitle: 'Making a difference in communities across Bangladesh',
-    image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920',
-    button_text: 'Get Involved',
-    button_link: '/contact',
-  },
-])
-
+const slides = ref<HeroSlide[]>([])
+const loadingSlides = ref(true)
 const currentSlide = ref(0)
 const failedSlides = ref<Record<number, boolean>>({})
 const isMuted = ref(true)
@@ -282,9 +257,24 @@ const resetAutoPlay = () => {
 }
 
 onMounted(async () => {
-  const fetchedSlides = await getHeroSlides()
-  if (fetchedSlides.length > 0) {
-    slides.value = fetchedSlides
+  try {
+    const fetchedSlides = await getHeroSlides()
+    if (fetchedSlides.length > 0) {
+      slides.value = fetchedSlides
+    } else {
+      slides.value = [
+        {
+          id: 1,
+          title: 'Welcome to St. Joseph Province',
+          subtitle: 'A community of faith, service, and education',
+          image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1920',
+          button_text: 'Explore Our Mission',
+          button_link: '/about',
+        },
+      ]
+    }
+  } finally {
+    loadingSlides.value = false
   }
   resetAutoPlay()
 })

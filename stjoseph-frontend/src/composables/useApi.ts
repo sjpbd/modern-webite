@@ -17,13 +17,17 @@ const api = axios.create({
   },
 })
 
+const CACHE_TTL_MS = 60_000
+const responseCache = new Map<string, { data: unknown; expiresAt: number }>()
+const inFlightRequests = new Map<string, Promise<unknown>>()
+
 export function useApi() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const toast = useToastStore()
 
   /**
-   * Universal request handler to reduce boilerplate
+   * Universal request handler with GET caching & in-flight deduplication
    */
   const request = async <T>(
     method: 'get' | 'post' | 'put' | 'delete',
@@ -32,30 +36,60 @@ export function useApi() {
     params?: any,
     silent: boolean = false
   ): Promise<T | any> => {
+    const cacheKey = method === 'get' ? `${url}:${JSON.stringify(params || {})}` : ''
+
+    if (cacheKey) {
+      const cached = responseCache.get(cacheKey)
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.data as T
+      }
+      const pending = inFlightRequests.get(cacheKey)
+      if (pending) {
+        return pending as Promise<T>
+      }
+    }
+
     if (!silent) {
       loading.value = true
       error.value = null
     }
 
-    try {
-      const response = await api({ method, url, data, params })
-      return response.data
-    } catch (err: any) {
-      const errorMessage = axios.isAxiosError(err)
-        ? err.response?.data?.detail || err.response?.data?.error || err.message
-        : 'An unexpected error occurred'
+    const reqPromise = api({ method, url, data, params })
+      .then((response) => {
+        if (cacheKey) {
+          responseCache.set(cacheKey, {
+            data: response.data,
+            expiresAt: Date.now() + CACHE_TTL_MS,
+          })
+        }
+        return response.data
+      })
+      .catch((err: any) => {
+        const errorMessage = axios.isAxiosError(err)
+          ? err.response?.data?.detail || err.response?.data?.error || err.message
+          : 'An unexpected error occurred'
 
-      if (!silent) {
-        error.value = errorMessage
-        toast.error(errorMessage)
-        console.error(`API Error [${url}]:`, errorMessage)
-      }
-      throw err
-    } finally {
-      if (!silent) {
-        loading.value = false
-      }
+        if (!silent) {
+          error.value = errorMessage
+          toast.error(errorMessage)
+          console.error(`API Error [${url}]:`, errorMessage)
+        }
+        throw err
+      })
+      .finally(() => {
+        if (cacheKey) {
+          inFlightRequests.delete(cacheKey)
+        }
+        if (!silent) {
+          loading.value = false
+        }
+      })
+
+    if (cacheKey) {
+      inFlightRequests.set(cacheKey, reqPromise)
     }
+
+    return reqPromise
   }
 
   // --- API Methods ---

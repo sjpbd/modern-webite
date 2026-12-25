@@ -47,12 +47,21 @@
               :to="`/obituaries/${obituary.id}`"
               class="card-royal group block h-full"
             >
-              <div class="relative h-72 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
+              <div class="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-royal-blue/10 to-gold/10">
+                <div
+                  v-if="obituary.image && !loadedImages[obituary.id] && !failedImages[obituary.id]"
+                  class="absolute inset-0 skeleton"
+                ></div>
                 <img
-                  v-if="obituary.image"
+                  v-if="obituary.image && !failedImages[obituary.id]"
                   :src="obituary.image"
                   :alt="obituary.name"
-                  class="w-full h-full object-cover transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
+                  @load="loadedImages[obituary.id] = true"
+                  @error="failedImages[obituary.id] = true"
+                  class="w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-[1.03]"
+                  :class="loadedImages[obituary.id] ? 'opacity-100' : 'opacity-0'"
                 />
                 <div v-else class="w-full h-full flex items-center justify-center">
                   <div class="text-center">
@@ -64,7 +73,7 @@
                     <p class="text-gold font-display font-semibold">Rest in Peace</p>
                   </div>
                 </div>
-                <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/15 to-transparent pointer-events-none"></div>
                 
                 <!-- Gold Corner Accents -->
                 <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
@@ -121,10 +130,10 @@
     </section>
 
     <!-- Prayer Section -->
-    <section class="py-16 md:py-24 bg-navy relative overflow-hidden">
+    <section class="below-fold-section py-16 md:py-24 bg-navy relative overflow-hidden">
       <!-- Background Pattern -->
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gold rounded-full blur-3xl"></div>
+      <div class="absolute inset-0 opacity-10 pointer-events-none">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style="background: radial-gradient(circle, rgba(212,175,55,0.4) 0%, transparent 70%);"></div>
       </div>
       
       <!-- Gold Top Border -->
@@ -172,6 +181,8 @@ import type { Obituary } from '@/types'
 const { getObituaries, loading } = useApi()
 
 const obituaries = ref<Obituary[]>([])
+const loadedImages = ref<Record<number, boolean>>({})
+const failedImages = ref<Record<number, boolean>>({})
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return 'Unknown'
