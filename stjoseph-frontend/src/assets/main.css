@@ -254,7 +254,6 @@
 
   .glass-nav {
     @apply bg-white/85 backdrop-blur-md border-b border-gold/10 shadow-sm;
-    contain: layout style;
   }
 
   /* Skip layout & paint for off-screen sections until near viewport */

@@ -50,7 +50,9 @@
           <div
             v-for="item in navItems"
             :key="item.path"
-            class="relative group"
+            class="relative"
+            @mouseenter="item.children && (openDropdown = item.name)"
+            @mouseleave="item.children && (openDropdown = null)"
           >
             <!-- Standard Link -->
             <RouterLink
@@ -70,6 +72,9 @@
             <!-- Dropdown Trigger -->
             <button
               v-else
+              type="button"
+              @click="toggleDesktopDropdown(item.name)"
+              :aria-expanded="openDropdown === item.name"
               :class="[
                 'px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap transition-colors duration-200 rounded-lg relative flex items-center gap-1',
                 isScrolled || !isHomePage
@@ -78,7 +83,13 @@
               ]"
             >
               {{ item.name }}
-              <svg class="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                class="w-4 h-4 shrink-0 transition-transform duration-200"
+                :class="{ 'rotate-180': openDropdown === item.name }"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
@@ -86,15 +97,17 @@
             <!-- Dropdown Menu -->
             <div
               v-if="item.children"
-              class="absolute top-full left-0 w-56 pt-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300 ease-out z-50"
+              v-show="openDropdown === item.name"
+              class="absolute top-full left-0 w-56 pt-2 z-50"
             >
-              <div class="bg-white rounded-xl shadow-royal border border-gold/10 overflow-hidden py-2">
+              <div class="bg-white rounded-xl shadow-royal border border-gold/15 overflow-hidden py-2">
                 <RouterLink
                   v-for="child in item.children"
                   :key="child.path"
                   :to="child.path"
-                  class="block px-4 py-2.5 text-sm text-navy hover:bg-gold/10 hover:text-gold transition-colors"
-                  active-class="bg-gold/5 text-gold font-medium"
+                  @click="openDropdown = null"
+                  class="block px-4 py-2.5 text-sm text-navy hover:bg-gold/10 hover:text-gold-dark transition-colors"
+                  active-class="bg-gold/10 text-gold-dark font-medium"
                 >
                   {{ child.name }}
                 </RouterLink>
@@ -294,6 +307,16 @@ const { y } = useWindowScroll()
 const isScrolled = computed(() => y.value > 50)
 const isMenuOpen = ref(false)
 const activeSubmenu = ref<string | null>(null)
+const openDropdown = ref<string | null>(null)
+
+const toggleDesktopDropdown = (name: string) => {
+  openDropdown.value = openDropdown.value === name ? null : name
+}
+
+watch(() => route.fullPath, () => {
+  openDropdown.value = null
+  isMenuOpen.value = false
+})
 
 // Lock body scroll when menu is open
 const isLocked = useScrollLock(document.documentElement)
