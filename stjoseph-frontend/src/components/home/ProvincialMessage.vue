@@ -16,7 +16,7 @@
             <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white z-10">
               <img 
                 :src="siteInfo?.provincial_image_url || siteInfo?.provincial_image || '/images/provincial-placeholder.jpg'" 
-                :alt="siteInfo?.provincial_name || 'Provincial Superior'"
+                :alt="siteInfo?.provincial_name || 'Br. Ripon James Gomes, CSC'"
                 class="w-full h-[500px] object-cover object-top"
                 @error="handleImageError"
               />
@@ -26,10 +26,11 @@
               
               <!-- Name Badge -->
               <div class="absolute bottom-6 left-6 right-6 text-white">
-                <p class="text-gold font-accent text-lg mb-1">Provincial Superior</p>
                 <h3 class="font-display font-bold text-xl md:text-2xl leading-tight">
-                  {{ siteInfo?.provincial_name || 'Rev. Br. Subal Lawrence Rozario, CSC' }}
+                  {{ siteInfo?.provincial_name || 'Br. Ripon James Gomes, CSC' }}
                 </h3>
+                <p class="text-gold font-accent text-base mt-1">Provincial</p>
+                <p class="text-white/80 text-xs uppercase tracking-wider mt-0.5">St. Joseph Province Bangladesh</p>
               </div>
             </div>
 

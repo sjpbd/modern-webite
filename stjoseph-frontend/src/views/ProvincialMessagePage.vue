@@ -24,31 +24,28 @@
                 <img
                   v-if="provincialImageUrl && !imgFailed"
                   :src="provincialImageUrl"
-                  :alt="siteInfo?.provincial_name || 'Provincial Superior'"
+                  :alt="siteInfo?.provincial_name || 'Br. Ripon James Gomes, CSC'"
                   decoding="async"
                   @error="imgFailed = true"
                   class="w-full h-full object-cover object-top"
                 />
                 <div v-else class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-navy via-royal-blue-dark to-navy">
                   <span class="text-gold/50 text-4xl font-serif mb-2">✝</span>
-                  <span class="text-xs uppercase tracking-widest text-gold font-semibold">Provincial Superior</span>
+                  <span class="text-xs uppercase tracking-widest text-gold font-semibold">Provincial</span>
                 </div>
                 <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy/35 to-transparent pointer-events-none"></div>
               </div>
 
               <!-- Identity -->
               <div class="text-center">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/10 text-gold-dark font-semibold text-xs uppercase tracking-wider border border-gold/20 mb-3">
-                  Provincial Superior
-                </span>
                 <h2 class="font-display font-bold text-xl md:text-2xl text-navy leading-snug">
                   {{ siteInfo?.provincial_name || 'Br. Ripon James Gomes, CSC' }}
                 </h2>
-                <p class="text-sm text-body/70 mt-1">
-                  Congregation of Holy Cross
+                <p class="text-sm font-semibold uppercase tracking-wider text-gold-dark mt-1.5">
+                  Provincial
                 </p>
-                <p class="text-xs text-gold-dark font-medium mt-0.5">
-                  St. Joseph Province, Bangladesh
+                <p class="text-sm text-body/75 mt-0.5">
+                  St. Joseph Province Bangladesh
                 </p>
               </div>
             </div>
@@ -101,8 +98,11 @@
                 <p class="font-display font-bold text-lg text-navy">
                   {{ siteInfo?.provincial_name || 'Br. Ripon James Gomes, CSC' }}
                 </p>
-                <p class="text-sm text-gold-dark font-medium">
-                  Provincial · St. Joseph Province, Bangladesh
+                <p class="text-sm text-gold-dark font-semibold">
+                  Provincial
+                </p>
+                <p class="text-sm text-body/70">
+                  St. Joseph Province Bangladesh
                 </p>
               </div>
 
