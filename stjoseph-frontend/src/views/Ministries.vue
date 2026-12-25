@@ -131,10 +131,10 @@
         </div>
 
         <div class="bg-cream rounded-2xl p-5 sm:p-8 shadow-royal border border-gold/20">
-          <div class="grid md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          <div class="grid md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <!-- District List -->
-            <div class="md:col-span-1 flex flex-col">
-              <div class="flex items-center justify-between mb-4">
+            <div class="md:col-span-4 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
                 <h3 class="font-display font-semibold text-lg text-navy flex items-center gap-2">
                   <span class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,23 +147,30 @@
                 <button
                   v-if="selectedDistrict"
                   @click="resetMapView"
-                  class="text-xs font-medium text-gold-dark hover:underline"
+                  class="text-xs font-semibold text-gold-dark hover:underline"
                 >
-                  Reset
+                  Show All
                 </button>
               </div>
 
-              <div v-if="Object.keys(districtCounts).length > 0" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+              <p v-if="sortedDistricts.length > 0" class="text-xs text-body/60 mb-3">
+                {{ ministries.length }} ministries across {{ sortedDistricts.length }} districts — click a district to zoom.
+              </p>
+
+              <div v-if="sortedDistricts.length > 0" class="space-y-2 max-h-[360px] md:max-h-[430px] overflow-y-auto pr-1.5">
                 <button
-                  v-for="(count, district) in districtCounts"
+                  v-for="[district, count] in sortedDistricts"
                   :key="district"
                   type="button"
-                  @click="focusDistrict(String(district))"
-                  class="w-full flex items-center justify-between p-3 bg-white rounded-xl shadow-sm border transition-colors text-left"
-                  :class="selectedDistrict === String(district) ? 'border-gold bg-gold/5' : 'border-gold/10 hover:border-gold/40'"
+                  @click="focusDistrict(district)"
+                  class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border transition-[background-color,border-color,box-shadow] duration-200 text-left"
+                  :class="selectedDistrict === district ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-navy border-gold/15 hover:border-gold/50 hover:bg-gold/5'"
                 >
-                  <span class="text-navy font-medium text-sm">{{ district }}</span>
-                  <span class="px-2.5 py-0.5 bg-gradient-to-r from-gold to-gold-dark text-white text-xs font-bold rounded-full">
+                  <span class="font-medium text-sm truncate pr-2">{{ district }}</span>
+                  <span
+                    class="px-2.5 py-0.5 text-xs font-bold rounded-full shrink-0"
+                    :class="selectedDistrict === district ? 'bg-gold text-white' : 'bg-gold/15 text-gold-dark'"
+                  >
                     {{ count }}
                   </span>
                 </button>
@@ -179,12 +186,12 @@
             </div>
 
             <!-- Map Container -->
-            <div class="md:col-span-2">
-              <div class="relative h-[380px] sm:h-[440px] lg:h-[480px] border border-gold/30 rounded-xl overflow-hidden shadow-inner bg-navy/5">
+            <div class="md:col-span-8 flex flex-col">
+              <div class="relative h-[380px] sm:h-[440px] lg:h-[490px] border border-gold/30 rounded-xl overflow-hidden shadow-md bg-navy/5">
                 <div id="ministry-map" class="w-full h-full z-10"></div>
               </div>
               <p class="text-xs text-body/50 mt-2 text-right">
-                Use the + / − buttons to zoom, or drag to pan the map.
+                Click any pin for details · Use + / − to zoom or drag to pan.
               </p>
             </div>
           </div>
@@ -230,13 +237,13 @@ const filteredMinistries = computed(() => {
   )
 })
 
-const districtCounts = computed(() => {
+const sortedDistricts = computed(() => {
   const counts: Record<string, number> = {}
   ministries.value.forEach(m => {
     const district = m.district || 'Other'
     counts[district] = (counts[district] || 0) + 1
   })
-  return counts
+  return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 })
 
 onMounted(async () => {
@@ -275,6 +282,20 @@ const focusDistrict = (district: string) => {
   }
 }
 
+const createCustomPinIcon = () => {
+  return L.divIcon({
+    className: 'sjp-map-pin',
+    html: `<svg width="30" height="38" viewBox="0 0 30 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15 0C6.716 0 0 6.716 0 15C0 25.5 15 38 15 38C15 38 30 25.5 30 15C30 6.716 23.284 0 15 0Z" fill="#0f172a"/>
+      <path d="M15 1.5C22.456 1.5 28.5 7.544 28.5 15C28.5 23.85 17.5 34.4 15 36.6C12.5 34.4 1.5 23.85 1.5 15C1.5 7.544 7.544 1.5 15 1.5Z" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="15" cy="14" r="5" fill="#d4af37"/>
+    </svg>`,
+    iconSize: [30, 38],
+    iconAnchor: [15, 38],
+    popupAnchor: [0, -34],
+  })
+}
+
 const initMap = () => {
   const mapContainer = document.getElementById('ministry-map')
   if (!mapContainer) return
@@ -290,17 +311,14 @@ const initMap = () => {
   }).setView(BANGLADESH_CENTER, BANGLADESH_ZOOM)
   mapInstance = map
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  // Clean, high-DPI CartoDB Voyager basemap
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19,
   }).addTo(map)
 
-  // Fix icon issue
-  delete (L.Icon.Default.prototype as any)._getIconUrl
-  L.Icon.Default.mergeOptions({
-    iconRetinaUrl: new URL('leaflet/dist/images/marker-icon-2x.png', import.meta.url).href,
-    iconUrl: new URL('leaflet/dist/images/marker-icon.png', import.meta.url).href,
-    shadowUrl: new URL('leaflet/dist/images/marker-shadow.png', import.meta.url).href,
-  })
+  const pinIcon = createCustomPinIcon()
 
   // Add markers and fit bounds when markers exist
   const markerCoords: [number, number][] = []
@@ -309,15 +327,17 @@ const initMap = () => {
       const latLng: [number, number] = [Number(ministry.latitude), Number(ministry.longitude)]
       markerCoords.push(latLng)
 
+      const categoryLabel = ministry.category_display || ''
       const popupContent = `
-        <div class="p-2 min-w-[200px]">
-          <h3 class="font-bold text-navy mb-1">${ministry.name}</h3>
-          <p class="text-sm text-body/80 mb-2">${ministry.location || ''}</p>
-          <a href="/ministries/${ministry.slug}" class="text-gold-dark text-sm font-medium hover:underline">View Details &rarr;</a>
+        <div style="min-width: 210px; font-family: inherit;">
+          ${categoryLabel ? `<span style="display:inline-block;padding:2px 8px;border-radius:9999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:600;margin-bottom:6px;">${categoryLabel}</span>` : ''}
+          <h3 style="font-weight:700;color:#0f172a;font-size:14px;margin:0 0 4px 0;">${ministry.name}</h3>
+          <p style="font-size:12px;color:#475569;margin:0 0 8px 0;">${ministry.location || ministry.district || ''}</p>
+          <a href="/ministries/${ministry.slug}" style="color:#b8941f;font-size:12px;font-weight:600;text-decoration:none;">View Details &rarr;</a>
         </div>
       `
       
-      L.marker(latLng)
+      L.marker(latLng, { icon: pinIcon })
         .addTo(map)
         .bindPopup(popupContent)
     }
