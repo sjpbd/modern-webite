@@ -57,6 +57,13 @@ export interface Ministry {
   website?: string
 }
 
+export interface NewsImage {
+  id: number
+  image_url: string
+  caption?: string
+  order: number
+}
+
 export interface News {
   id: number
   title: string
@@ -68,6 +75,7 @@ export interface News {
   is_featured: boolean
   published_date?: string
   created_at: string
+  gallery_images?: NewsImage[]
 }
 
 export interface Resource {
@@ -112,8 +120,13 @@ export interface HeroSlide {
   id: number
   title: string
   subtitle?: string
+  media_type?: 'image' | 'video' | 'youtube'
   image?: string
   image_url?: string
+  video?: string
+  video_url?: string
+  youtube_url?: string
+  youtube_embed_id?: string
   button_text?: string
   button_link?: string
 }
@@ -150,6 +163,13 @@ export interface SiteInfo {
   provincial_image_url?: string
 }
 
+export interface AboutGalleryImage {
+  id: number
+  image_url: string
+  caption?: string
+  order: number
+}
+
 export interface AboutPageData {
   mission_title: string
   mission_text: string
@@ -161,6 +181,7 @@ export interface AboutPageData {
   image2?: string
   image1_url?: string
   image2_url?: string
+  home_gallery?: AboutGalleryImage[]
 }
 
 export interface HolyPerson {

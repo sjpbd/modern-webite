@@ -113,7 +113,7 @@
     <!-- Category Filter (Sticky) -->
     <section 
       :class="[
-        'py-4 md:py-6 bg-white/80 backdrop-blur-md border-y border-gold/10 sticky top-[64px] md:top-[72px] z-40 shadow-sm transition-all duration-300',
+        'py-4 md:py-6 bg-white/90 backdrop-blur-md border-y border-gold/10 sticky top-[56px] xl:top-[64px] z-40 shadow-sm transition-all duration-300',
         isFilterOpen ? 'block' : 'hidden md:block'
       ]"
     >

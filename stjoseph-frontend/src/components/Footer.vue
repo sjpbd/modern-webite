@@ -1,5 +1,5 @@
 <template>
-  <footer class="relative pt-20 bg-navy text-white overflow-hidden">
+  <footer class="below-fold-section relative pt-20 bg-navy text-white overflow-hidden">
     <!-- Background Pattern & Gradient -->
     <div class="absolute inset-0 pointer-events-none">
       <div class="absolute inset-0 bg-gradient-to-b from-navy via-navy to-royal-blue/20"></div>
@@ -7,14 +7,14 @@
            style="background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.5) 1px, transparent 0); background-size: 32px 32px;">
       </div>
       <!-- Glow Effects -->
-      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-gold/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
-      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-royal-blue/20 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/3"></div>
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] rounded-full -translate-y-1/2 translate-x-1/2" style="background: radial-gradient(circle, rgba(212,175,55,0.14) 0%, transparent 70%);"></div>
+      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full translate-y-1/3 -translate-x-1/3" style="background: radial-gradient(circle, rgba(30,58,138,0.28) 0%, transparent 70%);"></div>
     </div>
 
     <div class="container-custom relative z-10">
       <!-- Newsletter / CTA Section -->
       <div class="bg-gradient-to-r from-royal-blue to-navy border border-white/10 rounded-2xl p-8 md:p-12 mb-16 relative overflow-hidden shadow-2xl">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-gold/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute top-0 right-0 w-64 h-64 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" style="background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, transparent 70%);"></div>
         
         <div class="grid lg:grid-cols-2 gap-8 items-center relative z-10">
           <div>

@@ -1,34 +1,34 @@
 <template>
   <nav
     :class="[
-      'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
+      'fixed top-0 left-0 right-0 z-50 transition-[background-color,padding,box-shadow] duration-300',
       isScrolled || !isHomePage ? 'glass-nav py-2' : 'bg-transparent py-4'
     ]"
   >
     <div class="container-custom">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-3 xl:gap-6">
         <!-- Logo -->
-        <RouterLink to="/" class="flex items-center gap-3 group">
+        <RouterLink to="/" class="flex items-center gap-2.5 xl:gap-3 group shrink-0">
           <template v-if="siteInfo?.logo">
             <img 
               :src="siteInfo.logo" 
               :alt="siteInfo.site_name"
-              class="w-12 h-12 object-contain transition-all duration-300 group-hover:scale-110"
+              class="w-10 h-10 xl:w-12 xl:h-12 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110"
             />
           </template>
           <div 
             v-else
             :class="[
-              'w-12 h-12 rounded-full flex items-center justify-center text-white font-display font-bold text-xl transition-all duration-300 group-hover:scale-110',
+              'w-10 h-10 xl:w-12 xl:h-12 rounded-full shrink-0 flex items-center justify-center text-white font-display font-bold text-lg xl:text-xl transition-transform duration-300 group-hover:scale-110',
               isScrolled ? 'bg-gradient-to-br from-royal-blue to-royal-blue-dark' : 'bg-gradient-to-br from-gold to-gold-dark'
             ]"
           >
             SJ
           </div>
-          <div>
+          <div class="min-w-0">
             <h1 
               :class="[
-                'font-display font-bold text-lg leading-tight transition-colors',
+                'font-display font-bold text-base xl:text-lg leading-tight whitespace-nowrap transition-colors',
                 isScrolled || !isHomePage ? 'text-navy' : 'text-white'
               ]"
             >
@@ -36,7 +36,7 @@
             </h1>
             <p 
               :class="[
-                'text-xs transition-colors',
+                'text-xs whitespace-nowrap max-w-[190px] xl:max-w-[260px] truncate transition-colors',
                 isScrolled || !isHomePage ? 'text-body/70' : 'text-white/80'
               ]"
             >
@@ -46,7 +46,7 @@
         </RouterLink>
 
         <!-- Desktop Navigation -->
-        <div class="hidden lg:flex items-center gap-1">
+        <div class="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
           <div
             v-for="item in navItems"
             :key="item.path"
@@ -57,7 +57,7 @@
               v-if="!item.children"
               :to="item.path"
               :class="[
-                'px-4 py-2 text-sm font-medium transition-all duration-300 rounded-lg relative block',
+                'px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap transition-colors duration-200 rounded-lg relative block',
                 isScrolled || !isHomePage
                   ? 'text-navy hover:text-royal-blue hover:bg-royal-blue/5' 
                   : 'text-white/90 hover:text-white hover:bg-white/10'
@@ -71,14 +71,14 @@
             <button
               v-else
               :class="[
-                'px-4 py-2 text-sm font-medium transition-all duration-300 rounded-lg relative flex items-center gap-1',
+                'px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap transition-colors duration-200 rounded-lg relative flex items-center gap-1',
                 isScrolled || !isHomePage
                   ? 'text-navy hover:text-royal-blue hover:bg-royal-blue/5' 
                   : 'text-white/90 hover:text-white hover:bg-white/10'
               ]"
             >
               {{ item.name }}
-              <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
@@ -104,11 +104,11 @@
         </div>
 
         <!-- CTA Button -->
-        <div class="hidden lg:block">
+        <div class="hidden lg:block shrink-0">
           <RouterLink
             to="/contact"
             :class="[
-              'inline-flex items-center justify-center px-6 py-2.5 rounded-lg font-medium transition-all duration-300 hover:-translate-y-0.5',
+              'inline-flex items-center justify-center px-4 xl:px-6 py-2.5 rounded-lg text-[13px] xl:text-sm font-medium whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-300 hover:-translate-y-0.5',
               isScrolled || !isHomePage
                 ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold hover:shadow-gold-lg' 
                 : 'bg-white text-royal-blue hover:bg-gold hover:text-white'
@@ -171,7 +171,7 @@
           class="lg:hidden fixed inset-0 z-[100] overflow-hidden"
         >
           <!-- Fixed Backdrop -->
-          <div class="fixed inset-0 bg-white backdrop-blur-3xl -z-10"></div>
+          <div class="fixed inset-0 bg-white -z-10"></div>
           <div class="fixed inset-0 bg-gradient-to-br from-gold/10 via-transparent to-royal-blue/10 -z-10"></div>
           
           <!-- Close Button - Fixed at top right -->

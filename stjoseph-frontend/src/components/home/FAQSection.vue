@@ -1,5 +1,5 @@
 <template>
-  <section class="py-20 md:py-32 bg-white relative overflow-hidden">
+  <section class="below-fold-section py-20 md:py-32 bg-white relative overflow-hidden">
     <!-- Decorative Top Border -->
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent"></div>
     

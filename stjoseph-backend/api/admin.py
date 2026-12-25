@@ -3,10 +3,10 @@ from django.urls import path
 from django.shortcuts import redirect, render
 from django.utils.html import format_html
 from .models import (
-    TeamMember, Brother, Obituary, Ministry, News,
+    TeamMember, Brother, Obituary, Ministry, News, NewsImage,
     Resource, ContactMessage, FAQ, Quote, HeroSlide,
     SiteSetting, HistoryEvent, SiteConfiguration, AboutPageConfig,
-    MinistryCategory, HolyPerson
+    AboutGalleryImage, MinistryCategory, HolyPerson
 )
 
 # Register your models here.
@@ -118,6 +118,19 @@ class MinistryAdmin(admin.ModelAdmin):
     list_filter = ('category', 'is_active', 'district')
     prepopulated_fields = {'slug': ('name',)}
 
+class NewsImageInline(admin.TabularInline):
+    model = NewsImage
+    extra = 3
+    fields = ('image', 'image_preview', 'caption', 'order')
+    readonly_fields = ('image_preview',)
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="max-height: 48px; border-radius: 4px;" />', obj.image.url)
+        return "—"
+    image_preview.short_description = 'Preview'
+
+
 @admin.register(News)
 class NewsAdmin(admin.ModelAdmin):
     list_display = ('title', 'published_date', 'is_published', 'is_featured', 'author')
@@ -125,6 +138,7 @@ class NewsAdmin(admin.ModelAdmin):
     search_fields = ('title', 'content', 'author')
     list_filter = ('is_published', 'is_featured', 'created_at')
     prepopulated_fields = {'slug': ('title',)}
+    inlines = [NewsImageInline]
 
 @admin.register(Resource)
 class ResourceAdmin(admin.ModelAdmin):
@@ -160,15 +174,33 @@ class QuoteAdmin(admin.ModelAdmin):
 
 @admin.register(HeroSlide)
 class HeroSlideAdmin(admin.ModelAdmin):
-    list_display = ('title', 'order', 'is_active', 'image_preview')
+    list_display = ('title', 'media_type', 'order', 'is_active', 'media_preview')
+    list_filter = ('media_type', 'is_active')
     list_editable = ('order', 'is_active')
     search_fields = ('title', 'subtitle')
+    fieldsets = (
+        ('Slide Content', {
+            'fields': ('title', 'subtitle')
+        }),
+        ('Media Source', {
+            'fields': ('media_type', 'image', 'video', 'youtube_url'),
+            'description': 'Choose Media Type and provide the corresponding Image, Video file (MP4/WebM), or YouTube link.'
+        }),
+        ('Display & Ordering', {
+            'fields': ('order', 'is_active', 'button_text', 'button_link'),
+            'classes': ('collapse',)
+        }),
+    )
 
-    def image_preview(self, obj):
+    def media_preview(self, obj):
+        if obj.media_type == 'video' and obj.video:
+            return format_html('<span style="color:#1e3a8a;font-weight:600;">🎬 Video</span>')
+        if obj.media_type == 'youtube' and obj.youtube_url:
+            return format_html('<span style="color:#b91c1c;font-weight:600;">▶ YouTube</span>')
         if obj.image:
             return format_html('<img src="{}" style="max-height: 50px; border-radius: 4px;" />', obj.image.url)
-        return "No Image"
-    image_preview.short_description = 'Image'
+        return "No Media"
+    media_preview.short_description = 'Preview'
 
 @admin.register(SiteConfiguration)
 class SiteConfigurationAdmin(admin.ModelAdmin):
@@ -218,10 +250,24 @@ class HistoryEventAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description')
     list_filter = ('is_active',)
 
+class AboutGalleryImageInline(admin.TabularInline):
+    model = AboutGalleryImage
+    extra = 3
+    fields = ('image', 'image_preview', 'caption', 'order', 'is_active')
+    readonly_fields = ('image_preview',)
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="max-height: 48px; border-radius: 4px;" />', obj.image.url)
+        return "—"
+    image_preview.short_description = 'Preview'
+
+
 @admin.register(AboutPageConfig)
 class AboutPageConfigAdmin(admin.ModelAdmin):
     list_display = ['mission_title', 'vision_title', 'values_title', 'image1_preview', 'image2_preview']
     readonly_fields = ['image1_preview', 'image2_preview']
+    inlines = [AboutGalleryImageInline]
 
     fieldsets = (
         ('Mission', {

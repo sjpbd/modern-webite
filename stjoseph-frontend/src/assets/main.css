@@ -13,27 +13,6 @@
     @apply h-auto;
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-
-  .lenis.lenis-scrolling iframe {
-    pointer-events: none;
-  }
-
   body {
     @apply font-body text-body bg-cream antialiased;
   }
@@ -52,7 +31,7 @@
 
   /* Primary Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-gold to-gold-dark text-white font-medium rounded-lg transition-all duration-300 shadow-gold hover:shadow-gold-lg hover:-translate-y-1;
+    @apply inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-gold to-gold-dark text-white font-medium whitespace-nowrap rounded-lg transition-[transform,box-shadow,background] duration-300 shadow-gold hover:shadow-gold-lg hover:-translate-y-1;
   }
 
   .btn-primary:hover {
@@ -61,16 +40,16 @@
 
   /* Secondary Buttons */
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-8 py-3 bg-royal-blue text-white font-medium rounded-lg transition-all duration-300 hover:bg-royal-blue-dark hover:-translate-y-1 hover:shadow-royal;
+    @apply inline-flex items-center justify-center px-8 py-3 bg-royal-blue text-white font-medium whitespace-nowrap rounded-lg transition-[transform,box-shadow,background-color] duration-300 hover:bg-royal-blue-dark hover:-translate-y-1 hover:shadow-royal;
   }
 
   /* Outline Buttons */
   .btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3 border-2 border-gold text-gold font-medium rounded-lg transition-all duration-300 hover:bg-gold hover:text-white;
+    @apply inline-flex items-center justify-center px-8 py-3 border-2 border-gold text-gold font-medium whitespace-nowrap rounded-lg transition-colors duration-300 hover:bg-gold hover:text-white;
   }
 
   .btn-outline-navy {
-    @apply inline-flex items-center justify-center px-8 py-3 border-2 border-royal-blue text-royal-blue font-medium rounded-lg transition-all duration-300 hover:bg-royal-blue hover:text-white;
+    @apply inline-flex items-center justify-center px-8 py-3 border-2 border-royal-blue text-royal-blue font-medium whitespace-nowrap rounded-lg transition-colors duration-300 hover:bg-royal-blue hover:text-white;
   }
 
   /* Section Titles */
@@ -88,20 +67,20 @@
 
   /* Cards */
   .card {
-    @apply bg-white/40 backdrop-blur-md border border-white/20 rounded-xl shadow-card overflow-hidden transition-all duration-300;
+    @apply bg-white/95 border border-white/20 rounded-xl shadow-card overflow-hidden transition-[transform,box-shadow,border-color,background-color] duration-300;
   }
 
   .card:hover {
-    @apply shadow-card-hover -translate-y-2 bg-white/60 border-white/40;
+    @apply shadow-card-hover -translate-y-2 bg-white border-white/40;
   }
 
   .card-royal {
-    @apply bg-white/40 backdrop-blur-lg rounded-xl border border-gold/30 overflow-hidden transition-all duration-300;
+    @apply bg-white/95 rounded-xl border border-gold/30 overflow-hidden transition-[transform,box-shadow,border-color,background-color] duration-300;
     box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
   }
 
   .card-royal:hover {
-    @apply bg-white/60 border-gold/50;
+    @apply bg-white border-gold/50;
     box-shadow: 0 8px 32px 0 rgba(212, 175, 55, 0.2);
     transform: translateY(-8px);
   }
@@ -262,19 +241,26 @@
 
   /* Glassmorphism Utilities */
   .glass {
-    @apply bg-white/40 backdrop-blur-md border border-white/20 shadow-lg;
+    @apply bg-white/90 border border-white/20 shadow-lg;
   }
 
   .glass-dark {
-    @apply bg-navy/40 backdrop-blur-lg border border-white/10 shadow-xl;
+    @apply bg-navy/75 border border-white/10 shadow-xl;
   }
 
   .glass-gold {
-    @apply bg-gold/10 backdrop-blur-md border border-gold/20 shadow-lg;
+    @apply bg-gold/10 border border-gold/20 shadow-lg;
   }
 
   .glass-nav {
-    @apply bg-white/70 backdrop-blur-lg border-b border-gold/10 shadow-sm;
+    @apply bg-white/85 backdrop-blur-md border-b border-gold/10 shadow-sm;
+    contain: layout style;
+  }
+
+  /* Skip layout & paint for off-screen sections until near viewport */
+  .below-fold-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
   }
 
   @keyframes skeleton-shimmer {
@@ -379,9 +365,12 @@
   background: linear-gradient(180deg, #f4e4bc 0%, #d4af37 100%);
 }
 
-/* Smooth scroll behavior */
-html {
-  scroll-behavior: smooth;
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .gold-shimmer {
+    animation: none !important;
+  }
 }
 
 /* Selection color */

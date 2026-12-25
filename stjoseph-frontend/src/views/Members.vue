@@ -23,7 +23,7 @@
     <!-- Search & Filter -->
     <section
       :class="[
-        'bg-white border-b border-gold/20 sticky top-[64px] md:top-[72px] z-40 shadow-sm transition-all duration-300',
+        'bg-white border-b border-gold/20 sticky top-[56px] xl:top-[64px] z-40 shadow-sm transition-all duration-300',
         isFilterOpen ? 'block' : 'hidden md:block'
       ]"
       class="py-4 md:py-8"
@@ -35,7 +35,7 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search by name or ministry..."
+              placeholder="Search by name..."
               class="w-full pl-12 pr-4 py-3 rounded-xl border border-gold/30 focus:border-gold focus:ring-2 focus:ring-gold/20 outline-none transition-all bg-cream"
             />
             <svg class="w-5 h-5 text-gold/60 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,11 +44,11 @@
           </div>
 
           <!-- Letter Filter -->
-          <div class="w-full overflow-x-auto no-scrollbar pb-1">
-            <div class="flex md:flex-wrap gap-2 min-w-max md:justify-center">
+          <div class="w-full md:w-auto overflow-x-auto no-scrollbar pb-1 md:pb-0">
+            <div class="flex md:flex-wrap gap-1.5 min-w-max md:justify-end">
               <button
                 @click="selectedLetter = ''"
-                class="w-9 h-9 md:w-10 md:h-10 rounded-lg text-sm font-medium transition-all duration-300 flex-shrink-0"
+                class="px-3 h-9 rounded-lg text-sm font-medium transition-colors duration-200 flex-shrink-0"
                 :class="selectedLetter === '' ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
               >
                 All
@@ -57,7 +57,7 @@
                 v-for="letter in availableLetters"
                 :key="letter"
                 @click="selectedLetter = letter"
-                class="w-9 h-9 md:w-10 md:h-10 rounded-lg text-sm font-medium transition-all duration-300 flex-shrink-0"
+                class="w-9 h-9 rounded-lg text-sm font-medium transition-colors duration-200 flex-shrink-0"
                 :class="selectedLetter === letter ? 'bg-gradient-to-r from-gold to-gold-dark text-white shadow-gold' : 'bg-cream text-navy hover:bg-gold/10 border border-gold/30'"
               >
                 {{ letter }}
@@ -69,14 +69,22 @@
     </section>
 
     <!-- Members Grid -->
-    <section class="py-16 md:py-24 bg-cream">
+    <section ref="gridSectionRef" class="py-12 md:py-20 bg-cream">
       <div class="container-custom">
         <!-- Results Count -->
-        <div class="mb-6 flex items-center justify-between">
-          <p class="text-body/70">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-body/70 text-sm md:text-base">
             Showing <span class="font-semibold text-navy">{{ paginatedBrothers.length }}</span> of 
             <span class="font-semibold text-navy">{{ filteredBrothers.length }}</span> brothers
+            <span v-if="totalPages > 1" class="text-body/50 ml-1">· Page {{ currentPage }} of {{ totalPages }}</span>
           </p>
+          <button
+            v-if="searchQuery || selectedLetter"
+            @click="clearFilters"
+            class="text-xs font-medium text-gold-dark hover:underline"
+          >
+            Clear filters
+          </button>
         </div>
 
         <!-- Grid -->
@@ -87,45 +95,32 @@
           <TiltCard
             v-for="brother in paginatedBrothers"
             :key="brother.id"
-            :intensity="15"
-            :scale="1.05"
+            :intensity="10"
+            :scale="1.03"
           >
-            <div class="card-royal group h-full">
-              <div class="relative h-40 sm:h-52 md:h-64 overflow-hidden bg-gradient-to-br from-royal-blue/10 to-royal-blue/5">
+            <div class="card-royal group h-full flex flex-col">
+              <div class="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-royal-blue/10 via-cream to-gold/10">
                 <img
                   v-if="brother.image"
                   :src="brother.image"
                   :alt="brother.name"
-                  class="w-full h-full object-cover transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div v-else class="w-full h-full flex items-center justify-center">
-                  <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 flex items-center justify-center">
-                    <svg class="w-12 h-12 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
+                  <div class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-gold/25 to-gold/10 border border-gold/25 flex items-center justify-center shadow-sm">
+                    <span class="font-display font-bold text-xl md:text-2xl text-gold-dark tracking-wider">
+                      {{ getBrotherMonogram(brother.name) }}
+                    </span>
                   </div>
                 </div>
-                
-                <!-- Gold Corner Accents -->
-                <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gold/50 rounded-tl-lg"></div>
-                <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gold/50 rounded-tr-lg"></div>
-                <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gold/50 rounded-bl-lg"></div>
-                <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-gold/50 rounded-br-lg"></div>
+                <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-navy/15 to-transparent pointer-events-none"></div>
               </div>
-              <div class="p-3 md:p-5">
-                <h3 class="font-display font-bold text-base md:text-lg text-navy mb-1 group-hover:text-gold transition-colors line-clamp-1">
+              <div class="p-3.5 md:p-5 text-center flex-1 flex items-center justify-center">
+                <h3 class="font-display font-bold text-sm md:text-lg text-navy group-hover:text-gold transition-colors line-clamp-2 leading-snug">
                   {{ brother.name }}
                 </h3>
-                <p v-if="brother.current_ministry" class="text-xs md:text-sm text-body/70 mb-2 line-clamp-1">
-                  {{ brother.current_ministry }}
-                </p>
-                <p v-if="brother.location" class="text-xs md:text-sm text-body/60 flex items-center line-clamp-1">
-                  <svg class="w-3 h-3 md:w-4 md:h-4 mr-1 text-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  {{ brother.location }}
-                </p>
               </div>
             </div>
           </TiltCard>
@@ -201,6 +196,29 @@ const availableLetters = ref<string[]>([])
 const searchQuery = ref('')
 const selectedLetter = ref('')
 const isFilterOpen = ref(false)
+const gridSectionRef = ref<HTMLElement | null>(null)
+
+const stripTitlePrefix = (name: string) => {
+  return name.replace(/^(Rev\.\s*Br\.|Br\.|Fr\.)\s+/i, '').replace(/,?\s*CSC$/i, '').trim()
+}
+
+const getBrotherInitial = (brother: Brother) => {
+  const clean = stripTitlePrefix(brother.name || '')
+  return (clean[0] || brother.first_letter || '').toUpperCase()
+}
+
+const getBrotherMonogram = (name: string) => {
+  const parts = stripTitlePrefix(name || '').split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  }
+  return (parts[0]?.slice(0, 2) || 'SJ').toUpperCase()
+}
+
+const clearFilters = () => {
+  searchQuery.value = ''
+  selectedLetter.value = ''
+}
 
 // Pagination
 const currentPage = ref(1)
@@ -210,16 +228,12 @@ const filteredBrothers = computed(() => {
   let brothers = allBrothers.value
   
   if (selectedLetter.value) {
-    brothers = brothers.filter(b => b.first_letter === selectedLetter.value)
+    brothers = brothers.filter(b => getBrotherInitial(b) === selectedLetter.value)
   }
   
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
-    brothers = brothers.filter(b => 
-      b.name.toLowerCase().includes(query) ||
-      b.current_ministry?.toLowerCase().includes(query) ||
-      b.location?.toLowerCase().includes(query)
-    )
+    brothers = brothers.filter(b => b.name.toLowerCase().includes(query))
   }
   
   return brothers
@@ -263,8 +277,8 @@ watch([searchQuery, selectedLetter], () => {
 onMounted(async () => {
   allBrothers.value = await getBrothers()
   
-  // Extract unique first letters
-  const letters = new Set(allBrothers.value.map(b => b.first_letter))
+  // Extract unique first letters from given names (excluding "Br. " prefix)
+  const letters = new Set(allBrothers.value.map(getBrotherInitial).filter(Boolean))
   availableLetters.value = Array.from(letters).sort()
 })
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <section class="py-20 md:py-32 bg-white relative overflow-hidden">
+  <section class="below-fold-section py-20 md:py-32 bg-white relative overflow-hidden">
     <!-- Decorative Top Border -->
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent"></div>
     
@@ -38,6 +38,8 @@
             <img
               :src="ministry.image || ministryImages[ministry.category]"
               :alt="ministry.name"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/20 to-transparent"></div>

@@ -38,64 +38,39 @@ import ToastContainer from '@/components/ToastContainer.vue'
 import { useSiteStore } from '@/stores/site'
 import { useSEO } from '@/composables/useSEO'
 import { storeToRefs } from 'pinia'
-import Lenis from 'lenis'
 
 const siteStore = useSiteStore()
 const { siteInfo } = storeToRefs(siteStore)
 const showBackToTop = ref(false)
 const route = useRoute()
-let lenis: Lenis | null = null
 
 // Pass reactive ref to useSEO
 useSEO(siteInfo)
 
 // Reset scroll on route change
 watch(() => route.path, () => {
-  if (lenis) {
-    lenis.scrollTo(0, { immediate: true })
-  } else {
-    window.scrollTo(0, 0)
-  }
+  window.scrollTo({ top: 0, behavior: 'auto' })
 })
 
 const handleScroll = () => {
-  showBackToTop.value = window.scrollY > 500
+  const shouldShow = window.scrollY > 500
+  if (showBackToTop.value !== shouldShow) {
+    showBackToTop.value = shouldShow
+  }
 }
 
 const scrollToTop = () => {
-  if (lenis) {
-    lenis.scrollTo(0, { lerp: 0.1 })
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
 }
 
 onMounted(() => {
   siteStore.fetchSiteInfo()
-  window.addEventListener('scroll', handleScroll)
-
-  // Initialize Lenis
-  lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    orientation: 'vertical',
-    gestureOrientation: 'vertical',
-    smoothWheel: true,
-    wheelMultiplier: 1,
-    touchMultiplier: 2,
-    infinite: false,
-  })
-
-  function raf(time: number) {
-    lenis?.raf(time)
-    requestAnimationFrame(raf)
-  }
-
-  requestAnimationFrame(raf)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
 })
 
 onUnmounted(() => {
-  lenis?.destroy()
   window.removeEventListener('scroll', handleScroll)
 })
 </script>

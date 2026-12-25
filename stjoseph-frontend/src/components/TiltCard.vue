@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onUnmounted } from 'vue'
 
 const props = defineProps<{
   intensity?: number
@@ -10,20 +10,27 @@ const cardRef = ref<HTMLElement | null>(null)
 const mouseX = ref(0)
 const mouseY = ref(0)
 const isHovering = ref(false)
+let rafId: number | null = null
 
 const intensity = props.intensity || 15
 const scale = props.scale || 1.05
 
 const handleMouseMove = (e: MouseEvent) => {
-  if (!cardRef.value) return
-  
-  const rect = cardRef.value.getBoundingClientRect()
-  const centerX = rect.left + rect.width / 2
-  const centerY = rect.top + rect.height / 2
-  
-  // Calculate relative mouse position (-1 to 1)
-  mouseX.value = (e.clientX - centerX) / (rect.width / 2)
-  mouseY.value = (e.clientY - centerY) / (rect.height / 2)
+  if (!cardRef.value || rafId !== null) return
+
+  const clientX = e.clientX
+  const clientY = e.clientY
+
+  rafId = requestAnimationFrame(() => {
+    rafId = null
+    if (!cardRef.value) return
+    const rect = cardRef.value.getBoundingClientRect()
+    const centerX = rect.left + rect.width / 2
+    const centerY = rect.top + rect.height / 2
+
+    mouseX.value = (clientX - centerX) / (rect.width / 2)
+    mouseY.value = (clientY - centerY) / (rect.height / 2)
+  })
 }
 
 const handleMouseEnter = () => {
@@ -31,13 +38,19 @@ const handleMouseEnter = () => {
 }
 
 const handleMouseLeave = () => {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
   isHovering.value = false
   mouseX.value = 0
   mouseY.value = 0
 }
 
-onMounted(() => {
-  // We'll use CSS transitions for smooth returns
+onUnmounted(() => {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+  }
 })
 </script>
 
@@ -54,6 +67,7 @@ onMounted(() => {
   >
     <div
       class="tilt-card-inner"
+      :class="{ 'is-hovering': isHovering }"
       :style="{
         transform: isHovering 
           ? `rotateY(${mouseX * intensity}deg) rotateX(${-mouseY * intensity}deg) scale(${scale})`
@@ -76,6 +90,9 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+}
+
+.tilt-card-inner.is-hovering {
   will-change: transform;
 }
 </style>

@@ -70,13 +70,91 @@
           <p class="text-sm text-red-400 mt-2">{{ error }}</p>
         </div>
         <div v-else-if="news" class="max-w-4xl mx-auto">
-          <!-- Featured Image for Article -->
-          <div v-if="news.image" class="mb-10 rounded-2xl overflow-hidden shadow-xl border border-gray-100">
-            <img 
-              :src="news.image" 
-              :alt="news.title" 
-              class="w-full h-auto object-cover"
-            />
+          <!-- Featured Image & Multi-Image Gallery -->
+          <div v-if="allImages.length > 0" class="mb-10">
+            <!-- Main Viewer -->
+            <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-royal border border-gold/20">
+              <div
+                class="relative aspect-[16/10] rounded-xl overflow-hidden bg-navy/5 group cursor-zoom-in"
+                @click="openLightbox(activeImageIndex)"
+              >
+                <img
+                  :src="allImages[activeImageIndex].url"
+                  :alt="allImages[activeImageIndex].caption || news.title"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-transparent pointer-events-none"></div>
+
+                <!-- Photo Counter & Zoom Hint -->
+                <div class="absolute top-3.5 right-3.5 flex items-center gap-2 z-10">
+                  <span
+                    v-if="allImages.length > 1"
+                    class="px-3 py-1 rounded-full bg-navy/70 backdrop-blur-sm text-white text-xs font-medium border border-white/15"
+                  >
+                    {{ activeImageIndex + 1 }} / {{ allImages.length }}
+                  </span>
+                  <span class="w-8 h-8 rounded-full bg-navy/70 backdrop-blur-sm text-white flex items-center justify-center border border-white/15">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </span>
+                </div>
+
+                <!-- Prev / Next Arrows (when 2+ images) -->
+                <template v-if="allImages.length > 1">
+                  <button
+                    type="button"
+                    @click.stop="prevImage"
+                    aria-label="Previous image"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy/60 backdrop-blur-sm text-white hover:bg-gold transition-colors flex items-center justify-center border border-white/20 z-10"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    @click.stop="nextImage"
+                    aria-label="Next image"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy/60 backdrop-blur-sm text-white hover:bg-gold transition-colors flex items-center justify-center border border-white/20 z-10"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </template>
+
+                <!-- Caption Overlay -->
+                <div
+                  v-if="allImages[activeImageIndex].caption"
+                  class="absolute bottom-3.5 left-4 right-4 z-10"
+                >
+                  <p class="text-sm text-white/95 font-medium drop-shadow">
+                    {{ allImages[activeImageIndex].caption }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thumbnail Strip (when 2+ images) -->
+            <div v-if="allImages.length > 1" class="mt-4 grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+              <button
+                v-for="(img, idx) in allImages"
+                :key="img.url + idx"
+                type="button"
+                @click="activeImageIndex = idx"
+                class="relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all duration-200"
+                :class="activeImageIndex === idx ? 'border-gold shadow-gold ring-2 ring-gold/30' : 'border-transparent opacity-70 hover:opacity-100'"
+              >
+                <img
+                  :src="img.url"
+                  :alt="img.caption || `${news.title} photo ${idx + 1}`"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+              </button>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl shadow-royal p-8 md:p-12 border border-gold/20">
@@ -116,11 +194,71 @@
         </div>
       </div>
     </section>
+
+    <!-- Fullscreen Lightbox Modal -->
+    <Teleport to="body">
+      <div
+        v-if="lightboxOpen && allImages.length > 0"
+        class="fixed inset-0 z-[200] bg-navy/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8"
+        @click="closeLightbox"
+      >
+        <button
+          type="button"
+          @click="closeLightbox"
+          aria-label="Close gallery"
+          class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-gold text-white flex items-center justify-center transition-colors"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="relative max-w-5xl w-full flex items-center justify-center" @click.stop>
+          <button
+            v-if="allImages.length > 1"
+            type="button"
+            @click="prevImage"
+            aria-label="Previous image"
+            class="mr-3 w-11 h-11 rounded-full bg-white/10 hover:bg-gold text-white flex items-center justify-center transition-colors shrink-0"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div class="flex flex-col items-center max-h-[82vh]">
+            <img
+              :src="allImages[activeImageIndex].url"
+              :alt="allImages[activeImageIndex].caption || news?.title"
+              class="max-h-[75vh] w-auto max-w-full rounded-xl shadow-2xl object-contain"
+            />
+            <p v-if="allImages[activeImageIndex].caption" class="mt-3 text-white/90 text-sm text-center">
+              {{ allImages[activeImageIndex].caption }}
+            </p>
+            <p v-if="allImages.length > 1" class="mt-1 text-gold text-xs font-medium">
+              {{ activeImageIndex + 1 }} of {{ allImages.length }}
+            </p>
+          </div>
+
+          <button
+            v-if="allImages.length > 1"
+            type="button"
+            @click="nextImage"
+            aria-label="Next image"
+            class="ml-3 w-11 h-11 rounded-full bg-white/10 hover:bg-gold text-white flex items-center justify-center transition-colors shrink-0"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useApi } from '@/composables/useApi'
 import type { News } from '@/types'
@@ -130,6 +268,50 @@ const route = useRoute()
 const { getNewsBySlug, loading, error } = useApi()
 
 const news = ref<News | null>(null)
+const activeImageIndex = ref(0)
+const lightboxOpen = ref(false)
+
+const allImages = computed(() => {
+  if (!news.value) return []
+  const items: { url: string; caption?: string }[] = []
+  if (news.value.image) {
+    items.push({ url: news.value.image })
+  }
+  if (news.value.gallery_images?.length) {
+    for (const img of news.value.gallery_images) {
+      if (img.image_url && !items.some((existing) => existing.url === img.image_url)) {
+        items.push({ url: img.image_url, caption: img.caption })
+      }
+    }
+  }
+  return items
+})
+
+const nextImage = () => {
+  if (allImages.value.length <= 1) return
+  activeImageIndex.value = (activeImageIndex.value + 1) % allImages.value.length
+}
+
+const prevImage = () => {
+  if (allImages.value.length <= 1) return
+  activeImageIndex.value = (activeImageIndex.value - 1 + allImages.value.length) % allImages.value.length
+}
+
+const openLightbox = (index: number) => {
+  activeImageIndex.value = index
+  lightboxOpen.value = true
+}
+
+const closeLightbox = () => {
+  lightboxOpen.value = false
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (!lightboxOpen.value) return
+  if (e.key === 'Escape') closeLightbox()
+  if (e.key === 'ArrowRight') nextImage()
+  if (e.key === 'ArrowLeft') prevImage()
+}
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return ''
@@ -178,9 +360,15 @@ watch(news, (newNews) => {
 })
 
 onMounted(async () => {
+  window.addEventListener('keydown', handleKeydown)
   const slug = route.params.slug as string
   if (slug) {
     news.value = await getNewsBySlug(slug)
+    activeImageIndex.value = 0
   }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>

@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useApi } from '@/composables/useApi'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const { getStats } = useApi()
 
@@ -17,27 +13,67 @@ const stats = ref([
 
 const animatedValues = ref([0, 0, 0, 0])
 const sectionRef = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
+let rafId: number | null = null
+let hasAnimated = false
 
-const initAnimations = () => {
+const animateCounters = () => {
+  if (hasAnimated) return
+  hasAnimated = true
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    animatedValues.value = stats.value.map((s) => s.value)
+    return
+  }
+
+  const duration = 1400
+  const start = performance.now()
+  const targets = stats.value.map((s) => s.value)
+
+  const step = (now: number) => {
+    const progress = Math.min((now - start) / duration, 1)
+    const eased = 1 - Math.pow(1 - progress, 3)
+
+    animatedValues.value = targets.map((target) => Math.round(target * eased))
+
+    if (progress < 1) {
+      rafId = requestAnimationFrame(step)
+    } else {
+      rafId = null
+    }
+  }
+
+  rafId = requestAnimationFrame(step)
+}
+
+const initObserver = () => {
   if (!sectionRef.value) return
 
-  stats.value.forEach((stat, index) => {
-    gsap.to(animatedValues.value, {
-      scrollTrigger: {
-        trigger: sectionRef.value,
-        start: 'top 80%',
-      },
-      [index]: stat.value,
-      duration: 2,
-      ease: 'power2.out',
-      onUpdate: () => {
-        animatedValues.value[index] = Math.floor(animatedValues.value[index])
+  if (!('IntersectionObserver' in window)) {
+    animateCounters()
+    return
+  }
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          animateCounters()
+          observer?.disconnect()
+          observer = null
+          break
+        }
       }
-    })
-  })
+    },
+    { threshold: 0.2 }
+  )
+
+  observer.observe(sectionRef.value)
 }
 
 onMounted(async () => {
+  initObserver()
+
   const fetchedStats = await getStats()
   if (fetchedStats.brothers_count > 0) {
     stats.value = [
@@ -46,22 +82,32 @@ onMounted(async () => {
       { value: 10, suffix: '', label: 'Hostels' },
       { value: fetchedStats.years_of_service, suffix: '+', label: 'Years of Province' },
     ]
+    if (hasAnimated) {
+      animatedValues.value = stats.value.map((s) => s.value)
+    }
   }
-  
-  initAnimations()
+})
+
+onUnmounted(() => {
+  observer?.disconnect()
+  observer = null
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
 })
 </script>
 
 <template>
-  <section ref="sectionRef" class="py-20 bg-gradient-to-r from-royal-blue via-royal-blue-dark to-royal-blue relative overflow-hidden">
+  <section ref="sectionRef" class="below-fold-section py-20 bg-gradient-to-r from-royal-blue via-royal-blue-dark to-royal-blue relative overflow-hidden">
     <!-- Background Pattern -->
     <div class="absolute inset-0 opacity-10">
       <div class="absolute top-0 left-0 w-full h-full" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 40px 40px;"></div>
     </div>
     
     <!-- Decorative Elements -->
-    <div class="absolute top-0 left-0 w-64 h-64 bg-gold/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl"></div>
-    <div class="absolute bottom-0 right-0 w-48 h-48 bg-gold/10 rounded-full translate-x-1/3 translate-y-1/3 blur-3xl"></div>
+    <div class="absolute top-0 left-0 w-64 h-64 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, transparent 70%);"></div>
+    <div class="absolute bottom-0 right-0 w-48 h-48 rounded-full translate-x-1/3 translate-y-1/3 pointer-events-none" style="background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, transparent 70%);"></div>
     
     <!-- Gold Divider Top -->
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent"></div>

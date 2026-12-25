@@ -1,9 +1,9 @@
 from rest_framework import serializers
 from .models import (
-    TeamMember, Brother, Obituary, Ministry, News,
+    TeamMember, Brother, Obituary, Ministry, News, NewsImage,
     Resource, ContactMessage, FAQ, Quote, HeroSlide,
     SiteSetting, HistoryEvent, SiteConfiguration, AboutPageConfig,
-    MinistryCategory, HolyPerson
+    AboutGalleryImage, MinistryCategory, HolyPerson
 )
 
 class HolyPersonSerializer(serializers.ModelSerializer):
@@ -40,7 +40,23 @@ class MinistrySerializer(serializers.ModelSerializer):
         model = Ministry
         fields = '__all__'
 
+class NewsImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = NewsImage
+        fields = ['id', 'image_url', 'caption', 'order']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image:
+            return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+        return None
+
+
 class NewsSerializer(serializers.ModelSerializer):
+    gallery_images = NewsImageSerializer(many=True, read_only=True)
+
     class Meta:
         model = News
         fields = '__all__'
@@ -79,9 +95,35 @@ class QuoteSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class HeroSlideSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    video_url = serializers.SerializerMethodField()
+    youtube_embed_id = serializers.SerializerMethodField()
+
     class Meta:
         model = HeroSlide
         fields = '__all__'
+
+    def _abs_url(self, file_field):
+        if not file_field:
+            return None
+        request = self.context.get('request')
+        return request.build_absolute_uri(file_field.url) if request else file_field.url
+
+    def get_image_url(self, obj):
+        return self._abs_url(obj.image)
+
+    def get_video_url(self, obj):
+        return self._abs_url(obj.video)
+
+    def get_youtube_embed_id(self, obj):
+        if not obj.youtube_url:
+            return None
+        import re
+        match = re.search(
+            r'(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})',
+            obj.youtube_url
+        )
+        return match.group(1) if match else None
 
 class SiteSettingSerializer(serializers.ModelSerializer):
     class Meta:
@@ -120,13 +162,32 @@ class SiteConfigurationSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(obj.provincial_image.url)
         return None
 
+class AboutGalleryImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AboutGalleryImage
+        fields = ['id', 'image_url', 'caption', 'order']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image:
+            return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+        return None
+
+
 class AboutPageConfigSerializer(serializers.ModelSerializer):
     image1_url = serializers.SerializerMethodField()
     image2_url = serializers.SerializerMethodField()
+    home_gallery = serializers.SerializerMethodField()
 
     class Meta:
         model = AboutPageConfig
         fields = '__all__'
+
+    def get_home_gallery(self, obj):
+        qs = obj.gallery_images.filter(is_active=True).order_by('order', 'id')
+        return AboutGalleryImageSerializer(qs, many=True, context=self.context).data
 
     def get_image1_url(self, obj):
         request = self.context.get('request')

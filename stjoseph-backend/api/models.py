@@ -175,6 +175,23 @@ class News(models.Model):
     def __str__(self):
         return self.title
 
+
+class NewsImage(models.Model):
+    """Additional gallery images for a News article"""
+    news = models.ForeignKey(News, on_delete=models.CASCADE, related_name='gallery_images')
+    image = models.ImageField(upload_to='news/gallery/')
+    caption = models.CharField(max_length=250, blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'News Gallery Image'
+        verbose_name_plural = 'News Gallery Images'
+
+    def __str__(self):
+        return self.caption or f"{self.news.title} - Image #{self.pk}"
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
@@ -267,10 +284,34 @@ class Quote(models.Model):
 
 
 class HeroSlide(models.Model):
-    """Hero slider images and content"""
+    """Hero slider images, uploaded videos, or YouTube videos"""
+    MEDIA_TYPE_CHOICES = [
+        ('image', 'Image'),
+        ('video', 'Uploaded Video (MP4/WebM)'),
+        ('youtube', 'YouTube Video Link'),
+    ]
+
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=300, blank=True, null=True)
-    image = models.ImageField(upload_to='hero/')
+    media_type = models.CharField(max_length=20, choices=MEDIA_TYPE_CHOICES, default='image')
+    image = models.ImageField(
+        upload_to='hero/',
+        blank=True,
+        null=True,
+        help_text='Required for Image slides; optional poster/thumbnail for Video slides.'
+    )
+    video = models.FileField(
+        upload_to='hero/videos/',
+        blank=True,
+        null=True,
+        help_text='Upload an MP4 or WebM video (recommended <= 15 MB).'
+    )
+    youtube_url = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text='Paste a YouTube link (e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...).'
+    )
     button_text = models.CharField(max_length=100, blank=True, null=True)
     button_link = models.CharField(max_length=300, blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
@@ -280,8 +321,17 @@ class HeroSlide(models.Model):
     class Meta:
         ordering = ['order']
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.media_type == 'image' and not self.image:
+            raise ValidationError({'image': 'Please upload an image for an Image slide.'})
+        if self.media_type == 'video' and not self.video:
+            raise ValidationError({'video': 'Please upload a video file for an Uploaded Video slide.'})
+        if self.media_type == 'youtube' and not self.youtube_url:
+            raise ValidationError({'youtube_url': 'Please enter a YouTube URL for a YouTube Video slide.'})
+
     def __str__(self):
-        return self.title
+        return f"{self.title} ({self.get_media_type_display()})"
 
 
 class SiteConfiguration(models.Model):
@@ -403,6 +453,31 @@ class AboutPageConfig(models.Model):
 
     image1 = models.ImageField(upload_to='about/', blank=True, null=True, help_text="First image for Mission & Vision section")
     image2 = models.ImageField(upload_to='about/', blank=True, null=True, help_text="Second image for Mission & Vision section")
+
+    def __str__(self):
+        return "About Page Configuration"
+
+
+class AboutGalleryImage(models.Model):
+    """Multiple images for the Home page About section auto-changing gallery"""
+    config = models.ForeignKey(
+        AboutPageConfig,
+        on_delete=models.CASCADE,
+        related_name='gallery_images'
+    )
+    image = models.ImageField(upload_to='about/gallery/')
+    caption = models.CharField(max_length=200, blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Home About Gallery Image'
+        verbose_name_plural = 'Home About Gallery Images'
+
+    def __str__(self):
+        return self.caption or f"About Gallery Image #{self.pk}"
 
     class Meta:
         verbose_name = "About Page Configuration"

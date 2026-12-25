@@ -1,9 +1,9 @@
 <template>
-  <section class="py-20 md:py-32 bg-navy relative overflow-hidden">
+  <section class="below-fold-section py-20 md:py-32 bg-navy relative overflow-hidden">
     <!-- Background Pattern -->
-    <div class="absolute inset-0 opacity-5">
-      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-gold rounded-full blur-3xl"></div>
-      <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-royal-blue rounded-full blur-3xl"></div>
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full" style="background: radial-gradient(circle, rgba(212,175,55,0.5) 0%, transparent 70%);"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-64 h-64 rounded-full" style="background: radial-gradient(circle, rgba(30,58,138,0.6) 0%, transparent 70%);"></div>
     </div>
     
     <!-- Decorative Pattern Overlay -->
